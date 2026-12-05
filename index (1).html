@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ur">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR حاضری سسٹم</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      text-align: center; background: #f4f7f6;
+      padding: 15px; margin: 0; color: #222;
+    }
+    .box {
+      max-width: 540px; margin: auto; background: #fff;
+      padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    h2, h3, h4 { margin-top: 0; color: #1f2937; }
+    #reader {
+      width: 100%; margin: 15px 0; border-radius: 8px;
+      overflow: hidden; border: 1px solid #e5e7eb; min-height: 80px;
+    }
+    .manual-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+    input[type="text"], select {
+      padding: 10px; font-size: 15px; border-radius: 6px;
+      border: 1px solid #cbd5e1; font-family: inherit; min-width: 0;
+    }
+    input[type="text"] { flex: 1; text-align: left; direction: ltr; }
+    button {
+      padding: 10px 16px; font-size: 15px; border-radius: 6px;
+      border: none; cursor: pointer; font-weight: bold;
+      font-family: inherit; background: #198754; color: #fff;
+    }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-red { background: #dc3545; width: 100%; }
+    .btn-save { background: #0d6efd; width: 100%; }
+    .btn-search { background: #0f766e; width: 100%; margin-top: 8px; }
+    .camera-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .camera-actions button { flex: 1; min-width: 145px; }
+    .btn-secondary { background: #475569; }
+    #msg {
+      margin-top: 5px; font-weight: bold; font-size: 15px;
+      padding: 10px; border-radius: 6px; display: none; overflow-wrap: anywhere;
+      position: sticky; top: 6px; z-index: 50; margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    #cameraHelp { font-size: 13px; color: #475569; text-align: right; line-height: 1.7; }
+    .absent-item {
+      border-bottom: 1px solid #e5e7eb; padding: 10px 0; text-align: right;
+    }
+    .absent-item .who { margin-bottom: 8px; font-size: 15px; }
+    .pill-row { display: flex; gap: 6px; }
+    .pill {
+      flex: 1; padding: 8px 4px; font-size: 14px; border-radius: 999px;
+      background: #fff; color: #475569; border: 1.5px solid #cbd5e1;
+    }
+    .pill.on.absent { background: #dc3545; border-color: #dc3545; color: #fff; }
+    .pill.on.leave  { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .pill.on.sick   { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 12px; }
+    .tag { font-size: 12.5px; font-weight: bold; padding: 4px 10px; border-radius: 999px; }
+    .tag.present { background: #d1fae5; color: #065f46; }
+    .tag.late    { background: #fef3c7; color: #92400e; }
+    .tag.absent  { background: #fee2e2; color: #991b1b; }
+    .tag.leave   { background: #dbeafe; color: #1e40af; }
+    .tag.sick    { background: #ede9fe; color: #5b21b6; }
+    th.h-present { background: #d1fae5; } th.h-late { background: #fef3c7; }
+    th.h-absent { background: #fee2e2; } th.h-leave { background: #dbeafe; }
+    th.h-sick { background: #ede9fe; }
+    .search-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .search-full { grid-column: 1 / -1; text-align: right !important; direction: rtl !important; }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 6px; }
+    th { background: #f1f5f9; color: #0f172a; font-weight: bold; }
+    @media (max-width: 420px) {
+      .box { padding: 14px; }
+      .manual-row { flex-direction: column; }
+      .search-grid { grid-template-columns: 1fr; }
+      .search-full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>📋 QR حاضری سسٹم</h2>
+  <div id="msg"></div>
+  <div class="legend">
+    <span class="tag present">✅ حاضر: 6:20 – 6:35 PM</span>
+    <span class="tag late">⏰ دیر: 6:36 – 7:45 PM</span>
+    <span class="tag absent">❌ غیر حاضر: 7:45 PM کے بعد</span>
+    <span class="tag leave">📝 رخصت</span>
+    <span class="tag sick">🤒 بیماری</span>
+  </div>
+
+  <div id="reader"></div>
+  <div class="camera-actions">
+    <button id="startCameraBtn" type="button" onclick="startCamera()">📷 کیمرہ شروع کریں</button>
+    <button id="stopCameraBtn" type="button" class="btn-secondary" onclick="stopCamera()" disabled>کیمرہ بند کریں</button>
+  </div>
+  <button id="switchCameraBtn" type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="switchCamera()">🔄 کیمرہ: پچھلا (دبا کر سامنے والا کریں)</button>
+  <p id="cameraHelp">
+    کیمرہ شروع کرنے کے لیے بٹن دبائیں اور اجازت مانگنے پر Allow منتخب کریں۔
+    اگر کیمرہ نہ چلے تو نیچے تصویر سے QR اسکین کرنے کا طریقہ استعمال کریں۔
+  </p>
+  <input id="qrImageInput" type="file" accept="image/*" style="display:none" onchange="scanImageFile(event)">
+  <button type="button" class="btn-secondary" style="width:100%;margin-top:6px" onclick="document.getElementById('qrImageInput').click()">تصویر سے QR اسکین کریں</button>
+
+  <div class="manual-row">
+    <input type="text" id="manualId" placeholder="ID لکھیں (مثلاً ST001)" onkeydown="if(event.key==='Enter') submitManual()">
+    <button id="manualBtn" onclick="submitManual()">حاضری لگائیں</button>
+  </div>
+
+  <hr style="margin:20px 0;border:0;border-top:1px solid #e5e7eb;">
+
+  <button class="btn-red" onclick="loadAbsentees()">غیر حاضر طلباء کی فہرست دیکھیں</button>
+  <div id="absentList" style="margin-top:15px;text-align:right;"></div>
+
+  <hr style="margin:22px 0;border:0;border-top:1px solid #e5e7eb;">
+  <div style="text-align:right;">
+    <h3>🔎 ماہانہ و سالانہ حاضری سرچ</h3>
+    <div class="search-grid">
+      <input type="text" id="searchStudent" class="search-full" placeholder="طالب علم کا نام یا ID لکھیں (خالی چھوڑیں تو سب دکھیں گے)" onkeydown="if(event.key==='Enter') runAttendanceSearch()">
+      <select id="searchMonth">
+        <option value="ALL">تمام مہینے (سالانہ)</option>
+        <option value="01">جنوری (01)</option><option value="02">فروری (02)</option>
+        <option value="03">مارچ (03)</option><option value="04">اپریل (04)</option>
+        <option value="05">مئی (05)</option><option value="06">جون (06)</option>
+        <option value="07">جولائی (07)</option><option value="08">اگست (08)</option>
+        <option value="09">ستمبر (09)</option><option value="10">اکتوبر (10)</option>
+        <option value="11">نومبر (11)</option><option value="12">دسمبر (12)</option>
+      </select>
+      <select id="searchYear">
+        <option value="ALL">تمام سال</option>
+        <option value="2026" selected>2026</option><option value="2027">2027</option>
+        <option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option>
+      </select>
+    </div>
+    <button id="searchBtn" class="btn-search" onclick="runAttendanceSearch()">رپورٹ تلاش کریں</button>
+    <div id="searchResults" class="table-wrap"></div>
+  </div>
+</div>
+
+<script>
+  let qrScanner = null;
+  let cameraRunning = false;
+  let isProcessingScan = false;
+  let cameraFacing = "environment"; // environment = پچھلا، user = سامنے والا
+
+  function showMessage(text, bgColor, textColor = "#111827") {
+    const msgDiv = document.getElementById("msg");
+    msgDiv.style.display = "block";
+    msgDiv.innerText = text;
+    msgDiv.style.backgroundColor = bgColor;
+    msgDiv.style.color = textColor;
+  }
+
+  // 👇 یہاں اپنا Apps Script کا /exec لنک لگائیں
+  const API_URL = "https://script.google.com/macros/s/AKfycby1VkWqcjtB-aoJiziMnvfcPLg73ixhLA4jh4MpGE1AlyGq_flet_LfylNqGHEKMo4KNA/exec";
+
+  // google.script.run کی جگہ: Apps Script کو fetch سے کال کرتا ہے
+  async function api(action, ...args) {
+    if (!API_URL || API_URL.indexOf("script.google.com") === -1) {
+      throw new Error("API_URL سیٹ نہیں ہے۔");
+    }
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // preflight سے بچنے کے لیے
+      body: JSON.stringify({ action: action, args: args })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "نامعلوم خرابی");
+    return out.data;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+  }
+
+  function sendAttendance(rawValue, mode) {
+    if (isProcessingScan) return;
+    const cleanId = String(rawValue || "").trim().toUpperCase();
+    if (!cleanId) {
+      showMessage("⚠️ QR میں طالب علم کی ID موجود نہیں ہے۔", "#f8d7da");
+      return;
+    }
+    isProcessingScan = true;
+    showMessage("⏳ حاضری لگ رہی ہے (" + cleanId + ")...", "#fff3cd");
+
+    api("markAttendance", cleanId, mode || "QR Scan")
+      .then(res => {
+        showMessage(res && res.message ? res.message : "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
+        setTimeout(() => { isProcessingScan = false; }, 2500);
+      })
+      .catch(err => {
+        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
+        setTimeout(() => { isProcessingScan = false; }, 2500);
+      });
+  }
+
+  function onScanSuccess(decodedText) {
+    if (!isProcessingScan) sendAttendance(decodedText, "QR Scan");
+  }
+
+  function onScanFailure(error) {
+    // ہر فریم پر پیغام نہ دکھائیں
+  }
+
+  async function pickBackOrFirstCamera() {
+    const cameras = await Html5Qrcode.getCameras();
+    if (!cameras || cameras.length === 0) {
+      throw new Error("کوئی کیمرہ نہیں ملا۔");
+    }
+    const wanted = cameraFacing === "user" ? /front|user|selfie/i : /back|rear|environment/i;
+    const cam = cameras.find(c => wanted.test(c.label));
+    return (cam || cameras[0]).id;
+  }
+
+  async function switchCamera() {
+    cameraFacing = cameraFacing === "environment" ? "user" : "environment";
+    const btn = document.getElementById("switchCameraBtn");
+    btn.innerText = cameraFacing === "user"
+      ? "🔄 کیمرہ: سامنے والا (دبا کر پچھلا کریں)"
+      : "🔄 کیمرہ: پچھلا (دبا کر سامنے والا کریں)";
+    if (cameraRunning) {
+      await stopCamera();
+      await startCamera();
+    } else {
+      showMessage("کیمرہ منتخب ہو گیا۔ اب «کیمرہ شروع کریں» دبائیں۔", "#e2e8f0");
+    }
+  }
+
+  async function startCamera() {
+    const startBtn = document.getElementById("startCameraBtn");
+    const stopBtn = document.getElementById("stopCameraBtn");
+
+    if (!window.isSecureContext) {
+      showMessage("❌ کیمرے کے لیے HTTPS لنک ضروری ہے۔ صفحہ GitHub Pages / Netlify کے https لنک سے کھولیں۔", "#f8d7da");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMessage("❌ اس براؤزر یا فریم میں کیمرہ دستیاب نہیں۔ تصویر سے QR اسکین کریں یا براؤزر میں براہِ راست لنک کھولیں۔", "#f8d7da");
+      return;
+    }
+    if (typeof Html5Qrcode === "undefined") {
+      showMessage("❌ QR Scanner لائبریری لوڈ نہیں ہوئی۔ انٹرنیٹ کنکشن چیک کرکے صفحہ دوبارہ کھولیں۔", "#f8d7da");
+      return;
+    }
+
+    startBtn.disabled = true;
+    showMessage("⏳ کیمرہ شروع کیا جا رہا ہے۔ اجازت مانگے تو Allow دبائیں۔", "#fff3cd");
+
+    const config = { fps: 10, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 };
+
+    try {
+      if (!qrScanner) qrScanner = new Html5Qrcode("reader");
+      try {
+        await qrScanner.start({ facingMode: cameraFacing }, config, onScanSuccess, onScanFailure);
+      } catch (facingErr) {
+        const msg = facingErr && facingErr.message ? facingErr.message : String(facingErr);
+        if (/NotAllowedError|Permission denied|PermissionDenied/i.test(msg)) {
+          throw facingErr;
+        }
+        const cameraId = await pickBackOrFirstCamera();
+        await qrScanner.start(cameraId, config, onScanSuccess, onScanFailure);
+      }
+
+      cameraRunning = true;
+      stopBtn.disabled = false;
+      showMessage("✅ کیمرہ چل رہا ہے۔ طالب علم کا QR کوڈ کیمرے کے سامنے رکھیں۔", "#d4edda");
+    } catch (err) {
+      const detail = err && err.message ? err.message : String(err);
+      let advice = "Chrome میں اس ویب سائٹ کی Camera اجازت Allow کریں، پھر صفحہ دوبارہ کھولیں۔";
+      if (/NotAllowedError|Permission denied|PermissionDenied/i.test(detail)) {
+        advice = "کیمرے کی اجازت مسترد ہو رہی ہے۔ Chrome میں اس سائٹ کی Camera اجازت Allow کریں (ایڈریس بار کے بائیں آئیکن سے) اور صفحہ دوبارہ کھولیں۔ اگر WhatsApp وغیرہ کے اندر کھولا ہے تو Chrome میں کھولیں۔";
+      } else if (/NotFoundError|no camera|کوئی کیمرہ/i.test(detail)) {
+        advice = "موبائل میں کیمرہ دستیاب نہیں ملا۔ تصویر سے QR اسکین کرنے کا بٹن استعمال کریں۔";
+      }
+      showMessage("❌ کیمرہ شروع نہیں ہوا: " + detail + "۔ " + advice, "#f8d7da");
+      startBtn.disabled = false;
+    }
+  }
+
+  async function stopCamera() {
+    const startBtn = document.getElementById("startCameraBtn");
+    const stopBtn = document.getElementById("stopCameraBtn");
+    try {
+      if (qrScanner && cameraRunning) await qrScanner.stop();
+    } catch (e) {}
+    cameraRunning = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    showMessage("کیمرہ بند کر دیا گیا ہے۔", "#e2e8f0");
+  }
+
+  async function scanImageFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (typeof Html5Qrcode === "undefined") {
+      showMessage("❌ QR Scanner لائبریری لوڈ نہیں ہوئی۔", "#f8d7da");
+      return;
+    }
+    try {
+      if (cameraRunning) await stopCamera();
+      if (!qrScanner) qrScanner = new Html5Qrcode("reader");
+      showMessage("⏳ تصویر میں QR کوڈ تلاش کیا جا رہا ہے...", "#fff3cd");
+      const decoded = await qrScanner.scanFile(file, false);
+      sendAttendance(decoded, "QR Image");
+    } catch (err) {
+      showMessage("❌ تصویر میں QR کوڈ نہیں ملا۔ صاف QR تصویر منتخب کریں۔", "#f8d7da");
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  function submitManual() {
+    const inputEl = document.getElementById("manualId");
+    const btnEl = document.getElementById("manualBtn");
+    const id = inputEl.value.trim().toUpperCase();
+    if (!id) {
+      showMessage("⚠️ براہِ کرم ID درج کریں۔", "#f8d7da");
+      return;
+    }
+    btnEl.disabled = true;
+    showMessage("⏳ حاضری لگ رہی ہے...", "#fff3cd");
+    api("markAttendance", id, "Manual")
+      .then(res => {
+        btnEl.disabled = false;
+        showMessage(res && res.message ? res.message : "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
+        if (res && res.success) inputEl.value = "";
+      })
+      .catch(err => {
+        btnEl.disabled = false;
+        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
+      });
+  }
+
+  function loadAbsentees() {
+    const listDiv = document.getElementById("absentList");
+    listDiv.innerHTML = "<p>⏳ لوڈ ہو رہا ہے...</p>";
+    api("getAbsentStudents")
+      .then(data => {
+        if (!data || data.length === 0) {
+          listDiv.innerHTML = "<p>🎉 آج تمام طلباء کی حاضری مکمل ہے!</p>";
+          return;
+        }
+        let html = "<h4>غیر حاضر طلباء (" + data.length + "):</h4>";
+        data.forEach((st, idx) => {
+          html += '<div class="absent-item" id="status_' + idx + '" data-id="' + escapeHtml(st.id) +
+            '" data-name="' + escapeHtml(st.name) + '" data-status="غیر حاضر">' +
+            '<div class="who"><strong>' + escapeHtml(st.id) + '</strong> - ' + escapeHtml(st.name) + '</div>' +
+            '<div class="pill-row">' +
+            '<button type="button" class="pill absent on" onclick="setStatus(' + idx + ',\'غیر حاضر\',this)">❌ غیر حاضر</button>' +
+            '<button type="button" class="pill leave" onclick="setStatus(' + idx + ',\'رخصت\',this)">📝 رخصت</button>' +
+            '<button type="button" class="pill sick" onclick="setStatus(' + idx + ',\'بیماری\',this)">🤒 بیماری</button>' +
+            '</div></div>';
+        });
+        html += '<br><button class="btn-save" onclick="saveAllAbsentees(' + data.length + ')">سب محفوظ کریں</button>';
+        listDiv.innerHTML = html;
+      })
+      .catch(err => {
+        listDiv.innerHTML = "<p style='color:#dc2626;'>❌ فہرست لانے میں مسئلہ: " + escapeHtml(err.message) + "</p>";
+      });
+  }
+
+  function setStatus(idx, status, btn) {
+    const row = document.getElementById("status_" + idx);
+    row.setAttribute("data-status", status);
+    row.querySelectorAll(".pill").forEach(p => p.classList.remove("on"));
+    btn.classList.add("on");
+  }
+
+  function saveAllAbsentees(count) {
+    const records = [];
+    for (let i = 0; i < count; i++) {
+      const el = document.getElementById("status_" + i);
+      if (el) records.push({
+        id: el.getAttribute("data-id"),
+        name: el.getAttribute("data-name"),
+        status: el.getAttribute("data-status")
+      });
+    }
+    showMessage("⏳ ریکارڈ محفوظ ہو رہا ہے...", "#fff3cd");
+    api("saveAbsentees", records)
+      .then(msg => {
+        showMessage(msg, "#d4edda");
+        document.getElementById("absentList").innerHTML = "";
+      })
+      .catch(err => showMessage("❌ محفوظ کرنے میں مسئلہ: " + err.message, "#f8d7da"));
+  }
+
+  function runAttendanceSearch() {
+    const query = document.getElementById("searchStudent").value.trim();
+    const month = document.getElementById("searchMonth").value;
+    const year = document.getElementById("searchYear").value;
+    const resultDiv = document.getElementById("searchResults");
+    const btn = document.getElementById("searchBtn");
+
+    btn.disabled = true;
+    resultDiv.innerHTML = "<p>⏳ رپورٹ تیار ہو رہی ہے...</p>";
+
+    api("searchAttendanceSummary", query, month, year)
+      .then(rows => {
+        btn.disabled = false;
+        if (!rows || rows.length === 0) {
+          resultDiv.innerHTML = "<p>کوئی ریکارڈ نہیں ملا۔</p>";
+          return;
+        }
+        let html = '<table><thead><tr><th>ID</th><th>نام</th><th class="h-present">حاضر</th><th class="h-late">دیر</th><th class="h-absent">غیر حاضر</th><th class="h-leave">رخصت</th><th class="h-sick">بیماری</th></tr></thead><tbody>';
+        rows.forEach(r => {
+          html += "<tr><td>" + escapeHtml(r.id) + "</td><td>" + escapeHtml(r.name) +
+            "</td><td>" + escapeHtml(r.present) + "</td><td>" + escapeHtml(r.late) +
+            "</td><td>" + escapeHtml(r.absent) + "</td><td>" + escapeHtml(r.leave) + "</td><td>" + escapeHtml(r.sick) + "</td></tr>";
+        });
+        resultDiv.innerHTML = html + "</tbody></table>";
+      })
+      .catch(err => {
+        btn.disabled = false;
+        resultDiv.innerHTML = "<p style='color:#dc2626;'>❌ رپورٹ لانے میں خرابی: " + escapeHtml(err.message) + "</p>";
+      });
+  }
+</script>
+</body>
+</html>
