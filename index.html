@@ -41,8 +41,10 @@
     .camera-actions button { flex: 1; min-width: 145px; }
     .btn-secondary { background: #475569; }
     #msg {
-      margin-top: 15px; font-weight: bold; font-size: 15px;
+      margin-top: 5px; font-weight: bold; font-size: 15px;
       padding: 10px; border-radius: 6px; display: none; overflow-wrap: anywhere;
+      position: sticky; top: 6px; z-index: 50; margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
     }
     #cameraHelp { font-size: 13px; color: #475569; text-align: right; line-height: 1.7; }
     .absent-item {
@@ -66,12 +68,14 @@
 <body>
 <div class="box">
   <h2>📋 QR حاضری سسٹم</h2>
+  <div id="msg"></div>
 
   <div id="reader"></div>
   <div class="camera-actions">
     <button id="startCameraBtn" type="button" onclick="startCamera()">📷 کیمرہ شروع کریں</button>
     <button id="stopCameraBtn" type="button" class="btn-secondary" onclick="stopCamera()" disabled>کیمرہ بند کریں</button>
   </div>
+  <button id="switchCameraBtn" type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="switchCamera()">🔄 کیمرہ: پچھلا (دبا کر سامنے والا کریں)</button>
   <p id="cameraHelp">
     کیمرہ شروع کرنے کے لیے بٹن دبائیں اور اجازت مانگنے پر Allow منتخب کریں۔
     اگر کیمرہ نہ چلے تو نیچے تصویر سے QR اسکین کرنے کا طریقہ استعمال کریں۔
@@ -84,7 +88,6 @@
     <button id="manualBtn" onclick="submitManual()">حاضری لگائیں</button>
   </div>
 
-  <div id="msg"></div>
   <hr style="margin:20px 0;border:0;border-top:1px solid #e5e7eb;">
 
   <button class="btn-red" onclick="loadAbsentees()">غیر حاضر طلباء کی فہرست دیکھیں</button>
@@ -119,6 +122,7 @@
   let qrScanner = null;
   let cameraRunning = false;
   let isProcessingScan = false;
+  let cameraFacing = "environment"; // environment = پچھلا، user = سامنے والا
 
   function showMessage(text, bgColor, textColor = "#111827") {
     const msgDiv = document.getElementById("msg");
@@ -186,8 +190,23 @@
     if (!cameras || cameras.length === 0) {
       throw new Error("کوئی کیمرہ نہیں ملا۔");
     }
-    const backCam = cameras.find(c => /back|rear|environment/i.test(c.label));
-    return (backCam || cameras[0]).id;
+    const wanted = cameraFacing === "user" ? /front|user|selfie/i : /back|rear|environment/i;
+    const cam = cameras.find(c => wanted.test(c.label));
+    return (cam || cameras[0]).id;
+  }
+
+  async function switchCamera() {
+    cameraFacing = cameraFacing === "environment" ? "user" : "environment";
+    const btn = document.getElementById("switchCameraBtn");
+    btn.innerText = cameraFacing === "user"
+      ? "🔄 کیمرہ: سامنے والا (دبا کر پچھلا کریں)"
+      : "🔄 کیمرہ: پچھلا (دبا کر سامنے والا کریں)";
+    if (cameraRunning) {
+      await stopCamera();
+      await startCamera();
+    } else {
+      showMessage("کیمرہ منتخب ہو گیا۔ اب «کیمرہ شروع کریں» دبائیں۔", "#e2e8f0");
+    }
   }
 
   async function startCamera() {
@@ -215,7 +234,7 @@
     try {
       if (!qrScanner) qrScanner = new Html5Qrcode("reader");
       try {
-        await qrScanner.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure);
+        await qrScanner.start({ facingMode: cameraFacing }, config, onScanSuccess, onScanFailure);
       } catch (facingErr) {
         const msg = facingErr && facingErr.message ? facingErr.message : String(facingErr);
         if (/NotAllowedError|Permission denied|PermissionDenied/i.test(msg)) {
