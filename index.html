@@ -123,8 +123,17 @@
     <h3>🔎 ماہانہ و سالانہ حاضری سرچ</h3>
     <div class="search-grid">
       <input type="text" id="searchStudent" class="search-full" placeholder="طالب علم کا نام یا ID لکھیں (خالی چھوڑیں تو سب دکھیں گے)" onkeydown="if(event.key==='Enter') runAttendanceSearch()">
-      <select id="searchMonth">
+      <select id="searchMonth" onchange="syncToMonth()">
         <option value="ALL">تمام مہینے (سالانہ)</option>
+        <option value="01">جنوری (01)</option><option value="02">فروری (02)</option>
+        <option value="03">مارچ (03)</option><option value="04">اپریل (04)</option>
+        <option value="05">مئی (05)</option><option value="06">جون (06)</option>
+        <option value="07">جولائی (07)</option><option value="08">اگست (08)</option>
+        <option value="09">ستمبر (09)</option><option value="10">اکتوبر (10)</option>
+        <option value="11">نومبر (11)</option><option value="12">دسمبر (12)</option>
+      </select>
+      <select id="searchMonthTo" disabled>
+        <option value="">صرف یہی مہینہ (تک: خالی)</option>
         <option value="01">جنوری (01)</option><option value="02">فروری (02)</option>
         <option value="03">مارچ (03)</option><option value="04">اپریل (04)</option>
         <option value="05">مئی (05)</option><option value="06">جون (06)</option>
@@ -393,28 +402,39 @@
       .catch(err => showMessage("❌ محفوظ کرنے میں مسئلہ: " + err.message, "#f8d7da"));
   }
 
+  // "از مہینہ" چنیں تو "تک مہینہ" کھل جاتا ہے؛ "تمام مہینے" پر بند رہتا ہے
+  function syncToMonth() {
+    const from = document.getElementById("searchMonth").value;
+    const to = document.getElementById("searchMonthTo");
+    to.disabled = (from === "ALL");
+    if (from === "ALL") to.value = "";
+  }
+
   function runAttendanceSearch() {
     const query = document.getElementById("searchStudent").value.trim();
     const month = document.getElementById("searchMonth").value;
     const year = document.getElementById("searchYear").value;
+    const monthTo = document.getElementById("searchMonthTo").value;
     const resultDiv = document.getElementById("searchResults");
     const btn = document.getElementById("searchBtn");
 
     btn.disabled = true;
     resultDiv.innerHTML = "<p>⏳ رپورٹ تیار ہو رہی ہے...</p>";
 
-    api("searchAttendanceSummary", query, month, year)
+    api("searchAttendanceSummary", query, month, year, monthTo)
       .then(rows => {
         btn.disabled = false;
         if (!rows || rows.length === 0) {
           resultDiv.innerHTML = "<p>کوئی ریکارڈ نہیں ملا۔</p>";
           return;
         }
-        let html = '<table><thead><tr><th>ID</th><th>نام</th><th class="h-present">حاضر</th><th class="h-late">دیر</th><th class="h-absent">غیر حاضر</th><th class="h-leave">رخصت</th><th class="h-sick">بیماری</th></tr></thead><tbody>';
+        let html = '<table><thead><tr><th>ID</th><th>نام</th><th class="h-present">حاضر</th><th class="h-late">دیر</th><th class="h-absent">غیر حاضر</th><th class="h-leave">رخصت</th><th class="h-sick">بیماری</th><th>حاضری %</th></tr></thead><tbody>';
         rows.forEach(r => {
+          const total = r.present + r.late + r.absent + r.leave + r.sick;
+          const pct = total ? Math.round(((r.present + r.late) / total) * 1000) / 10 : 0;
           html += "<tr><td>" + escapeHtml(r.id) + "</td><td>" + escapeHtml(r.name) +
             "</td><td>" + escapeHtml(r.present) + "</td><td>" + escapeHtml(r.late) +
-            "</td><td>" + escapeHtml(r.absent) + "</td><td>" + escapeHtml(r.leave) + "</td><td>" + escapeHtml(r.sick) + "</td></tr>";
+            "</td><td>" + escapeHtml(r.absent) + "</td><td>" + escapeHtml(r.leave) + "</td><td>" + escapeHtml(r.sick) + "</td><td>" + pct + "%</td></tr>";
         });
         resultDiv.innerHTML = html + "</tbody></table>";
       })
