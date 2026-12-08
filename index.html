@@ -48,13 +48,21 @@
       background: #fff; color: var(--navy); border: 2px solid var(--navy); box-shadow: none;
     }
     .class-btn.on { background: var(--navy); color: #fff; }
+    .fix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fix-grid #fixStatus { grid-column: 1 / -1; }
+    .fix-grid input[type="date"], .fix-grid input[type="password"] {
+      padding: 11px 12px; font-size: 15px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-family: inherit; min-width: 0; background: #fff; color: var(--ink);
+    }
+    .fix-grid input[type="password"] { text-align: center; }
+    @media (max-width: 420px) { .fix-grid { grid-template-columns: 1fr; } }
     .legend {
-      display: flex; flex-wrap: nowrap; gap: 3px; justify-content: center;
+      display: flex; flex-wrap: nowrap; gap: 2px; justify-content: center;
       margin: 6px auto 0; direction: rtl;
     }
     .tag {
-      font-size: clamp(8.5px, 2.55vw, 13px); font-weight: bold; white-space: nowrap;
-      padding: 2px clamp(4px, 1.4vw, 10px); border-radius: 999px; line-height: 1.9;
+      font-size: clamp(9.5px, 2.9vw, 14px); font-weight: bold; white-space: nowrap;
+      padding: 2px clamp(2px, 0.8vw, 9px); border-radius: 999px; line-height: 1.9;
     }
     .tag.present { background: #d1fae5; color: #065f46; }
     .tag.late    { background: #fef3c7; color: #92400e; }
@@ -184,6 +192,24 @@
   </section>
 
   <section class="section">
+    <h3 class="sec-title">حاضری درست کریں</h3>
+    <div class="fix-grid">
+      <input type="text" id="fixId" placeholder="ID لکھیں (مثلاً ST001)" autocomplete="off">
+      <input type="date" id="fixDate">
+      <select id="fixStatus">
+        <option value="حاضر">حاضر</option>
+        <option value="دیر">دیر</option>
+        <option value="غیر حاضر">غیر حاضر</option>
+        <option value="رخصت">رخصت</option>
+        <option value="بیماری">بیماری</option>
+        <option value="حذف">حاضری ہٹا دیں (دوبارہ اسکین کے لیے)</option>
+      </select>
+      <input type="password" id="fixPin" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric">
+    </div>
+    <button id="fixBtn" type="button" class="btn-save" style="margin-top:10px" onclick="fixAttendance()">درست کریں</button>
+  </section>
+
+  <section class="section">
     <h3 class="sec-title">غیر حاضر طلباء</h3>
     <button class="btn-red" onclick="loadAbsentees()">غیر حاضر طلباء کی فہرست دیکھیں</button>
     <div id="absentList" style="margin-top:12px;text-align:right;"></div>
@@ -259,6 +285,40 @@
     return c ? c.label : "";
   }
 
+  function todayLocal_() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  document.getElementById("fixDate").value = todayLocal_();
+
+  function fixAttendance() {
+    const id = document.getElementById("fixId").value.trim();
+    const date = document.getElementById("fixDate").value;
+    const status = document.getElementById("fixStatus").value;
+    const pin = document.getElementById("fixPin").value;
+    const btn = document.getElementById("fixBtn");
+
+    if (!id) { showMessage("❌ پہلے طالب علم کی ID لکھیں۔", "#f8d7da"); return; }
+    if (!date) { showMessage("❌ تاریخ چنیں۔", "#f8d7da"); return; }
+
+    const what = status === "حذف" ? "حاضری ہٹانا" : "حیثیت «" + status + "» کرنا";
+    if (!confirm(currentClassLabel() + " | ID " + id + " | " + date + "\n" + what + " چاہتے ہیں؟")) return;
+
+    btn.disabled = true;
+    showMessage("⏳ درست ہو رہی ہے...", "#fff3cd");
+    api("correctAttendance", id, status, date, pin)
+      .then(res => {
+        btn.disabled = false;
+        showMessage((res && res.message) || "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
+        if (res && res.success) document.getElementById("fixId").value = "";
+      })
+      .catch(err => {
+        btn.disabled = false;
+        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
+      });
+  }
+
   function renderLegend() {
     const c = CLASS_LIST.find(x => x.key === currentClass) || CLASS_LIST[0];
     document.getElementById("tagPresent").textContent = "حاضر " + c.present;
@@ -289,6 +349,7 @@
     document.getElementById("absentList").innerHTML = "";
     document.getElementById("searchResults").innerHTML = "";
     document.getElementById("manualId").value = "";
+    document.getElementById("fixId").value = "";
     document.getElementById("msg").style.display = "none";
   }
   renderClassSwitch();
