@@ -48,6 +48,17 @@
       background: #fff; color: var(--navy); border: 2px solid var(--navy); box-shadow: none;
     }
     .class-btn.on { background: var(--navy); color: #fff; }
+    .ov-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+    .ov-title { font-weight: bold; color: var(--navy); margin-bottom: 2px; }
+    .ov-note { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); line-height: 2; }
+    .btn-ov { width: 100%; background: #b45309; }
+    .btn-ov.on { background: #475569; }
+    .ov-banner {
+      display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px;
+      background: #fff4d6; border: 2px solid #b45309; color: #7c2d12; text-align: center; font-weight: bold;
+      font-size: 14.5px; line-height: 2;
+    }
+    .ov-banner button { margin-top: 4px; padding: 6px 14px; font-size: 14px; background: #7c2d12; }
     .fix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .fix-grid #fixStatus { grid-column: 1 / -1; }
     .fix-grid input[type="date"], .fix-grid input[type="password"] {
@@ -170,6 +181,10 @@
 
   <main class="content">
   <div id="msg"></div>
+  <div class="ov-banner" id="ovBanner">
+    ⚠️ استاد کی تاخیر کا موڈ چالو ہے: اسکین پر سب کو «حاضر» لگے گا (وقت نہیں دیکھا جائے گا)
+    <br><button type="button" onclick="toggleOverride()">موڈ بند کریں</button>
+  </div>
 
   <section class="section">
   <div id="reader"></div>
@@ -207,6 +222,16 @@
       <input type="password" id="fixPin" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric">
     </div>
     <button id="fixBtn" type="button" class="btn-save" style="margin-top:10px" onclick="fixAttendance()">درست کریں</button>
+
+    <div class="ov-box">
+      <div class="ov-title">استاد دیر سے آئیں تو</div>
+      <p class="ov-note">
+        یہ موڈ چالو کرنے پر QR اسکین (اور دستی حاضری) سے طلباء کو وقت کی پرواہ کیے بغیر «حاضر» لگے گا۔
+        جس کو آج پہلے «دیر» لگ چکی ہو، وہ دوبارہ اسکین کرے تو «حاضر» ہو جائے گی۔
+        اوپر کے خانے میں پن لکھ کر (اگر لگا ہو) یہ بٹن دبائیں۔ کام کے بعد موڈ بند کر دیں۔
+      </p>
+      <button id="ovBtn" type="button" class="btn-ov" onclick="toggleOverride()">استاد کی تاخیر کا موڈ چالو کریں</button>
+    </div>
   </section>
 
   <section class="section">
@@ -319,6 +344,45 @@
       });
   }
 
+  // ---- استاد کی تاخیر کا موڈ ----
+  let scanOverride = "";   // خالی = خودکار، "حاضر" = موڈ چالو
+  let overridePin = "";
+
+  function setOverrideUI() {
+    const on = scanOverride === "حاضر";
+    document.getElementById("ovBanner").style.display = on ? "block" : "none";
+    const b = document.getElementById("ovBtn");
+    b.textContent = on ? "موڈ بند کریں" : "استاد کی تاخیر کا موڈ چالو کریں";
+    b.classList.toggle("on", on);
+  }
+
+  function toggleOverride() {
+    if (scanOverride === "حاضر") {
+      scanOverride = ""; overridePin = "";
+      setOverrideUI();
+      showMessage("موڈ بند ہو گیا۔ اب حاضری وقت کے مطابق لگے گی۔", "#e2e8f0");
+      return;
+    }
+    const pin = document.getElementById("fixPin").value;
+    const btn = document.getElementById("ovBtn");
+    btn.disabled = true;
+    api("verifyPin", pin)
+      .then(res => {
+        btn.disabled = false;
+        if (res && res.success) {
+          scanOverride = "حاضر"; overridePin = pin;
+          setOverrideUI();
+          showMessage("✅ " + currentClassLabel() + ": استاد کی تاخیر کا موڈ چالو۔ اب اسکین پر «حاضر» لگے گا۔", "#fff4d6");
+        } else {
+          showMessage((res && res.message) || "❌ پن غلط ہے۔", "#f8d7da");
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
+      });
+  }
+
   function renderLegend() {
     const c = CLASS_LIST.find(x => x.key === currentClass) || CLASS_LIST[0];
     document.getElementById("tagPresent").textContent = "حاضر " + c.present;
@@ -350,6 +414,7 @@
     document.getElementById("searchResults").innerHTML = "";
     document.getElementById("manualId").value = "";
     document.getElementById("fixId").value = "";
+    scanOverride = ""; overridePin = ""; setOverrideUI();
     document.getElementById("msg").style.display = "none";
   }
   renderClassSwitch();
@@ -388,7 +453,7 @@
     isProcessingScan = true;
     showMessage("⏳ حاضری لگ رہی ہے (" + cleanId + ")...", "#fff3cd");
 
-    api("markAttendance", cleanId, mode || "QR Scan")
+    api("markAttendance", cleanId, mode || "QR Scan", scanOverride, overridePin)
       .then(res => {
         showMessage(res && res.message ? res.message : "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
         setTimeout(() => { isProcessingScan = false; }, 2500);
@@ -524,7 +589,7 @@
     }
     btnEl.disabled = true;
     showMessage("⏳ حاضری لگ رہی ہے...", "#fff3cd");
-    api("markAttendance", id, "Manual")
+    api("markAttendance", id, "Manual", scanOverride, overridePin)
       .then(res => {
         btnEl.disabled = false;
         showMessage(res && res.message ? res.message : "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
