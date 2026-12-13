@@ -61,11 +61,17 @@
     .ov-banner button { margin-top: 4px; padding: 6px 14px; font-size: 14px; background: #7c2d12; }
     .fix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .fix-grid #fixStatus { grid-column: 1 / -1; }
-    .fix-grid input[type="date"], .fix-grid input[type="password"] {
+    .fix-grid input[type="date"] {
       padding: 11px 12px; font-size: 15px; border-radius: 10px; border: 1px solid #cbd5e1;
       font-family: inherit; min-width: 0; background: #fff; color: var(--ink);
     }
-    .fix-grid input[type="password"] { text-align: center; }
+    /* پن: سادہ خانہ لیکن حروف نقطوں کی شکل میں؛ بائیں سے دائیں لکھا جاتا ہے۔
+       (password type نہیں رکھا تاکہ براؤزر کی محفوظ شدہ اندراجات/تجاویز نہ کھلیں) */
+    .pin-input {
+      direction: ltr; text-align: left; letter-spacing: 3px;
+      -webkit-text-security: disc; text-security: disc;
+    }
+    .pin-input::placeholder { letter-spacing: 0; }
     @media (max-width: 420px) { .fix-grid { grid-template-columns: 1fr; } }
     .legend {
       display: flex; flex-wrap: nowrap; gap: 2px; justify-content: center;
@@ -209,7 +215,7 @@
   <section class="section">
     <h3 class="sec-title">حاضری درست کریں</h3>
     <div class="fix-grid">
-      <input type="text" id="fixId" placeholder="ID لکھیں (مثلاً ST001)" autocomplete="off">
+      <input type="text" id="fixId" name="student_id_field" placeholder="ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
       <input type="date" id="fixDate">
       <select id="fixStatus">
         <option value="حاضر">حاضر</option>
@@ -219,7 +225,7 @@
         <option value="بیماری">بیماری</option>
         <option value="حذف">حاضری ہٹا دیں (دوبارہ اسکین کے لیے)</option>
       </select>
-      <input type="password" id="fixPin" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric">
+      <input type="text" id="fixPin" class="pin-input" name="pin_code_field" placeholder="پن (اگر لگا ہو)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" maxlength="12">
     </div>
     <button id="fixBtn" type="button" class="btn-save" style="margin-top:10px" onclick="fixAttendance()">درست کریں</button>
 
@@ -621,7 +627,8 @@
             '<button type="button" class="pill sick" onclick="setStatus(' + idx + ',\'بیماری\',this)">🤒 بیماری</button>' +
             '</div></div>';
         });
-        html += '<br><button class="btn-save" onclick="saveAllAbsentees(' + data.length + ')">سب محفوظ کریں</button>';
+        html += '<input type="text" id="absentPin" class="pin-input" name="absent_pin_field" placeholder="پن (اگر لگا ہو)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" maxlength="12" style="width:100%;margin-top:12px;">';
+        html += '<br><button class="btn-save" style="margin-top:8px" onclick="saveAllAbsentees(' + data.length + ')">سب محفوظ کریں</button>';
         listDiv.innerHTML = html;
       })
       .catch(err => {
@@ -647,7 +654,8 @@
       });
     }
     showMessage("⏳ ریکارڈ محفوظ ہو رہا ہے...", "#fff3cd");
-    api("saveAbsentees", records)
+    const absentPinEl = document.getElementById("absentPin");
+    api("saveAbsentees", records, absentPinEl ? absentPinEl.value : "")
       .then(msg => {
         showMessage(msg, "#d4edda");
         document.getElementById("absentList").innerHTML = "";
