@@ -59,6 +59,26 @@
       font-size: 14.5px; line-height: 2;
     }
     .ov-banner button { margin-top: 4px; padding: 6px 14px; font-size: 14px; background: #7c2d12; }
+    .rep-sum { margin: 0 0 8px; font-size: 14px; color: var(--muted); line-height: 2; text-align: right; }
+    .hol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hol-grid .full { grid-column: 1 / -1; }
+    .hol-grid input[type="date"], .hol-grid input[type="text"] {
+      padding: 11px 12px; font-size: 15px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-family: inherit; min-width: 0; background: #fff; color: var(--ink);
+    }
+    .hol-grid input[type="text"].note-in { direction: rtl; text-align: right; }
+    .hol-lab { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: var(--muted); text-align: right; }
+    .hol-check { display: flex; align-items: center; gap: 8px; font-size: 14.5px; justify-content: flex-start; }
+    .hol-check input { width: 20px; height: 20px; }
+    .hol-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-top: 8px; text-align: right;
+    }
+    .hol-item .t { font-weight: bold; font-size: 14px; }
+    .hol-item .d { font-size: 13.5px; color: var(--muted); line-height: 1.9; }
+    .hol-item button { padding: 6px 12px; font-size: 13px; background: #a61e2b; flex: none; }
+    .tag-hol { display: inline-block; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 12.5px; }
+    @media (max-width: 420px) { .hol-grid { grid-template-columns: 1fr; } .hol-grid .full { grid-column: auto; } }
     .fix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .fix-grid #fixStatus { grid-column: 1 / -1; }
     .fix-grid input[type="date"] {
@@ -241,6 +261,34 @@
   </section>
 
   <section class="section">
+    <h3 class="sec-title">چھٹیاں سیٹ کریں</h3>
+    <div class="hol-grid">
+      <select id="holType" class="full" onchange="syncHolType()">
+        <option value="سالانہ چھٹیاں">سالانہ چھٹیاں</option>
+        <option value="ششماہی چھٹیاں">ششماہی چھٹیاں</option>
+        <option value="دیگر چھٹی">دیگر چھٹی</option>
+        <option value="طالب علم کی چھٹی">کسی ایک طالب علم کی چھٹی</option>
+      </select>
+      <input type="text" id="holStudent" class="full" name="holiday_student_id" placeholder="طالب علم کی ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="display:none">
+      <label class="hol-lab">کہاں سے (پہلا دن)<input type="date" id="holFrom"></label>
+      <label class="hol-lab">کہاں تک (آخری دن)<input type="date" id="holTo"></label>
+      <label class="hol-lab full"><span id="holNoteLabel">کس چیز کی چھٹی؟ (اختیاری)</span>
+        <input type="text" id="holNote" class="note-in" name="holiday_note" placeholder="مثلاً سالانہ امتحان کے بعد کی چھٹیاں" autocomplete="off" maxlength="120"></label>
+      <label class="hol-check full"><input type="checkbox" id="holAll"> دونوں کلاسوں کے لیے لگائیں</label>
+      <input type="text" id="holPin" class="pin-input full" name="holiday_pin_field" placeholder="پن (اگر لگا ہو)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" maxlength="12">
+    </div>
+    <button id="holBtn" type="button" class="btn-save" style="margin-top:10px" onclick="addHolidayUI()">چھٹی سیٹ کریں</button>
+    <button type="button" class="btn-secondary" style="margin-top:8px;width:100%" onclick="loadHolidays()">چھٹیوں کی فہرست دیکھیں</button>
+    <div id="holList"></div>
+    <p class="ov-note" style="margin-top:10px">
+      چھٹی کے دنوں میں حاضری نہیں لگتی، خودکار غیر حاضری نہیں لگتی، اور رپورٹ کے «کل کلاس دن» میں یہ دن شامل نہیں ہوتے۔
+      ایک دن کی چھٹی کے لیے «سے» اور «تک» میں ایک ہی تاریخ رکھیں۔ اتوار کی چھٹی پہلے سے خود چلتی ہے۔
+      <br><b>کسی ایک طالب علم کی چھٹی:</b> کلاس جاری رہتی ہے۔ ان دنوں رات کو اس طالب علم کو «غیر حاضر» کی جگہ «رخصت» لگتی ہے،
+      اور غیر حاضر فہرست میں اس کی حیثیت پہلے سے «رخصت» چنی ہوتی ہے۔ وہ خود آ کر اسکین کرے تو عام حاضری لگ جاتی ہے۔
+    </p>
+  </section>
+
+  <section class="section">
     <h3 class="sec-title">غیر حاضر طلباء</h3>
     <button class="btn-red" onclick="loadAbsentees()">غیر حاضر طلباء کی فہرست دیکھیں</button>
     <div id="absentList" style="margin-top:12px;text-align:right;"></div>
@@ -389,6 +437,102 @@
       });
   }
 
+  // ---- چھٹیاں ----
+  function syncHolType() {
+    const t = document.getElementById("holType").value;
+    const personal = t === "طالب علم کی چھٹی";
+    const lab = document.getElementById("holNoteLabel");
+    const noteIn = document.getElementById("holNote");
+    if (t === "دیگر چھٹی") {
+      lab.textContent = "کس چیز کی چھٹی؟ (ضروری)";
+      noteIn.placeholder = "مثلاً عید الفطر، یومِ آزادی، بارش، استاد کی غیر موجودگی";
+    } else if (personal) {
+      lab.textContent = "کس وجہ سے چھٹی؟ (اختیاری)";
+      noteIn.placeholder = "مثلاً بیماری، شادی، سفر";
+    } else {
+      lab.textContent = "کس چیز کی چھٹی؟ (اختیاری)";
+      noteIn.placeholder = t === "ششماہی چھٹیاں" ? "مثلاً ششماہی امتحان کے بعد کی چھٹیاں" : "مثلاً سالانہ امتحان کے بعد کی چھٹیاں";
+    }
+    document.getElementById("holStudent").style.display = personal ? "block" : "none";
+    const allBox = document.getElementById("holAll");
+    allBox.parentElement.style.display = personal ? "none" : "flex";
+    if (personal) allBox.checked = false;
+  }
+  document.getElementById("holFrom").value = todayLocal_();
+  document.getElementById("holTo").value = todayLocal_();
+
+  function loadHolidays() {
+    const box = document.getElementById("holList");
+    box.innerHTML = "<p>⏳ فہرست آ رہی ہے...</p>";
+    api("getHolidaysList")
+      .then(list => {
+        if (!list || !list.length) { box.innerHTML = "<p>ابھی کوئی چھٹی درج نہیں ہے۔</p>"; return; }
+        box.innerHTML = "";
+        list.forEach(h => {
+          const row = document.createElement("div");
+          row.className = "hol-item";
+          const info = document.createElement("div");
+          const who = h.studentId
+            ? ' | ' + escapeHtml(h.studentName || "") + ' (<bdi dir="ltr">' + escapeHtml(h.studentId) + '</bdi>)' : '';
+          info.innerHTML = '<div class="t"><span class="tag-hol">' + escapeHtml(h.type) + '</span>' +
+            (h.note ? ' <b>' + escapeHtml(h.note) + '</b>' : '') + '</div>' +
+            '<div class="d"><bdi dir="ltr">' + escapeHtml(h.from) + '</bdi> سے <bdi dir="ltr">' + escapeHtml(h.to) + '</bdi>' +
+            who + '</div>';
+          const del = document.createElement("button");
+          del.type = "button"; del.textContent = "ہٹائیں";
+          del.onclick = () => deleteHolidayUI(h.row, h.from, h.to);
+          row.appendChild(info); row.appendChild(del);
+          box.appendChild(row);
+        });
+      })
+      .catch(err => { box.innerHTML = "<p style='color:#dc2626;'>❌ " + escapeHtml(err.message) + "</p>"; });
+  }
+
+  function addHolidayUI() {
+    const type = document.getElementById("holType").value;
+    const from = document.getElementById("holFrom").value;
+    const to = document.getElementById("holTo").value;
+    const note = document.getElementById("holNote").value.trim();
+    const all = document.getElementById("holAll").checked;
+    const pin = document.getElementById("holPin").value;
+    const btn = document.getElementById("holBtn");
+    if (!from || !to) { showMessage("❌ «سے» اور «تک» کی تاریخیں چنیں۔", "#f8d7da"); return; }
+    if (type === "دیگر چھٹی" && !note) { showMessage("❌ «دیگر چھٹی» میں لکھیں کہ کس چیز کی چھٹی ہے۔", "#f8d7da"); return; }
+    if (from > to) { showMessage("❌ «سے» کی تاریخ «تک» سے بعد کی نہیں ہو سکتی۔", "#f8d7da"); return; }
+    const personal = type === "طالب علم کی چھٹی";
+    const studentId = document.getElementById("holStudent").value.trim();
+    if (personal && !studentId) { showMessage("❌ طالب علم کی ID لکھیں۔", "#f8d7da"); return; }
+    const where = personal ? (currentClassLabel() + " | ID " + studentId) : (all ? "دونوں کلاسوں" : currentClassLabel());
+    if (!confirm(type + (note ? " - " + note : "") + "\n" + from + " سے " + to + "\n" + where + " کے لیے چھٹی لگانا چاہتے ہیں؟")) return;
+    btn.disabled = true;
+    showMessage("⏳ چھٹی درج ہو رہی ہے...", "#fff3cd");
+    api("addHoliday", type, from, to, note, all, pin, studentId)
+      .then(res => {
+        btn.disabled = false;
+        showMessage((res && res.message) || "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
+        if (res && res.success) {
+          document.getElementById("holNote").value = "";
+          document.getElementById("holStudent").value = "";
+          loadHolidays();
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
+      });
+  }
+
+  function deleteHolidayUI(row, from, to) {
+    if (!confirm(from + " سے " + to + " کی چھٹی ہٹانا چاہتے ہیں؟")) return;
+    const pin = document.getElementById("holPin").value;
+    api("deleteHoliday", row, from, to, pin)
+      .then(res => {
+        showMessage((res && res.message) || "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
+        loadHolidays();
+      })
+      .catch(err => showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da"));
+  }
+
   function renderLegend() {
     const c = CLASS_LIST.find(x => x.key === currentClass) || CLASS_LIST[0];
     document.getElementById("tagPresent").textContent = "حاضر " + c.present;
@@ -421,6 +565,7 @@
     document.getElementById("manualId").value = "";
     document.getElementById("fixId").value = "";
     scanOverride = ""; overridePin = ""; setOverrideUI();
+    document.getElementById("holList").innerHTML = "";
     document.getElementById("msg").style.display = "none";
   }
   renderClassSwitch();
@@ -619,11 +764,12 @@
         let html = "<h4>غیر حاضر طلباء (" + data.length + "):</h4>";
         data.forEach((st, idx) => {
           html += '<div class="absent-item" id="status_' + idx + '" data-id="' + escapeHtml(st.id) +
-            '" data-name="' + escapeHtml(st.name) + '" data-status="غیر حاضر">' +
-            '<div class="who"><strong>' + escapeHtml(st.id) + '</strong> - ' + escapeHtml(st.name) + '</div>' +
+            '" data-name="' + escapeHtml(st.name) + '" data-status="' + (st.onLeave ? 'رخصت' : 'غیر حاضر') + '">' +
+            '<div class="who"><strong>' + escapeHtml(st.id) + '</strong> - ' + escapeHtml(st.name) +
+            (st.onLeave ? ' <span class="tag-hol">آج چھٹی پر' + (st.leaveNote ? ': ' + escapeHtml(st.leaveNote) : '') + '</span>' : '') + '</div>' +
             '<div class="pill-row">' +
-            '<button type="button" class="pill absent on" onclick="setStatus(' + idx + ',\'غیر حاضر\',this)">❌ غیر حاضر</button>' +
-            '<button type="button" class="pill leave" onclick="setStatus(' + idx + ',\'رخصت\',this)">📝 رخصت</button>' +
+            '<button type="button" class="pill absent' + (st.onLeave ? '' : ' on') + '" onclick="setStatus(' + idx + ',\'غیر حاضر\',this)">❌ غیر حاضر</button>' +
+            '<button type="button" class="pill leave' + (st.onLeave ? ' on' : '') + '" onclick="setStatus(' + idx + ',\'رخصت\',this)">📝 رخصت</button>' +
             '<button type="button" class="pill sick" onclick="setStatus(' + idx + ',\'بیماری\',this)">🤒 بیماری</button>' +
             '</div></div>';
         });
@@ -689,15 +835,19 @@
           resultDiv.innerHTML = "<p>کوئی ریکارڈ نہیں ملا۔</p>";
           return;
         }
-        let html = '<table><thead><tr><th>ID</th><th>نام</th><th class="h-present">حاضر</th><th class="h-late">دیر</th><th class="h-absent">غیر حاضر</th><th class="h-leave">رخصت</th><th class="h-sick">بیماری</th><th>حاضری %</th></tr></thead><tbody>';
+        let html = '<table><thead><tr><th>ID</th><th>نام</th><th class="h-present">حاضر</th><th class="h-late">دیر</th><th class="h-absent">غیر حاضر</th><th class="h-leave">رخصت</th><th class="h-sick">بیماری</th><th>کل کلاس دن</th><th>آیا (دن)</th><th>حاضری %</th></tr></thead><tbody>';
+        const classDays = rows[0].classDays || 0;
+        const monthsCount = rows[0].months || 0;
         rows.forEach(r => {
-          const total = r.present + r.late + r.absent + r.leave + r.sick;
-          const pct = total ? Math.round(((r.present + r.late) / total) * 1000) / 10 : 0;
+          const attended = r.attended !== undefined ? r.attended : (r.present + r.late);
+          const pct = classDays ? Math.round((attended / classDays) * 1000) / 10 : 0;
           html += "<tr><td>" + escapeHtml(r.id) + "</td><td>" + escapeHtml(r.name) +
             "</td><td>" + escapeHtml(r.present) + "</td><td>" + escapeHtml(r.late) +
-            "</td><td>" + escapeHtml(r.absent) + "</td><td>" + escapeHtml(r.leave) + "</td><td>" + escapeHtml(r.sick) + "</td><td>" + pct + "%</td></tr>";
+            "</td><td>" + escapeHtml(r.absent) + "</td><td>" + escapeHtml(r.leave) + "</td><td>" + escapeHtml(r.sick) + "</td><td>" + classDays + "</td><td>" + attended + "</td><td>" + pct + "%</td></tr>";
         });
-        resultDiv.innerHTML = html + "</tbody></table>";
+        resultDiv.innerHTML =
+          '<p class="rep-sum">اس مدت میں کلاس کے دن: <b>' + classDays + '</b> &nbsp;|&nbsp; مہینے: <b>' + monthsCount +
+          '</b> &nbsp;|&nbsp; حاضری % = آیا (دن) ÷ کل کلاس دن</p>' + html + "</tbody></table>";
       })
       .catch(err => {
         btn.disabled = false;
