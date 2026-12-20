@@ -10,10 +10,12 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     /* جمیل نوری نستعلیق: فون میں نہ ہو تو GitHub میں رکھی فائل JameelNooriNastaleeq.ttf،
        وہ بھی نہ ہو تو Noto Nastaliq Urdu */
@@ -239,6 +241,55 @@
     .pin-state { display: inline-block; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: bold; }
     .pin-state.on { background: #d1fae5; color: #065f46; } .pin-state.off { background: #fee2e2; color: #991b1b; }
     @media (max-width: 420px) { .two { grid-template-columns: 1fr 1fr; } .card { padding: 14px 12px; } }
+    /* ---- کھلنے والے کارڈ (ٹچ کریں تو کھلیں) ---- */
+    .card.acc > .card-title { cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; margin-bottom: 0; }
+    .card.acc > .card-title::after { content: "◂"; margin-inline-start: auto; font-size: 15px; opacity: .6; transition: transform .2s; }
+    .card.acc.open > .card-title::after { transform: rotate(-90deg); }
+    .card.acc > .acc-body { display: none; margin-top: 12px; }
+    .card.acc.open > .acc-body { display: block; }
+    /* ---- امتحان ---- */
+    .ex-st { margin: 14px 0 6px; }
+    .ex-res { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .ex-res > div:first-child { flex: 1; }
+    .ex-score { text-align: center; min-width: 70px; }
+    .bdg { display: block; font-size: 12px; border-radius: 8px; padding: 0 8px; margin-top: 2px; }
+    .bdg.ok { background: #d1fae5; color: #065f46; } .bdg.no { background: #fee2e2; color: #991b1b; }
+    .ex-pdf { width: auto !important; padding: 6px 14px !important; margin: 0 !important; }
+    .ex-tbl { overflow-x: auto; }
+    .ex-tbl table { min-width: 100%; border-collapse: collapse; }
+    .ex-tbl th, .ex-tbl td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; white-space: nowrap; }
+    .ex-tbl input[type=number] { width: 62px; text-align: center; padding: 6px 2px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 16px; }
+    .ex-tbl input.bad { border-color: #dc2626; background: #fee2e2; }
+    .mk-sec { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px; margin: 10px 0; background: #f8fafc; }
+    .mk-sec input, .mk-sec select, .mk-in { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; margin: 3px 0; box-sizing: border-box; background: #fff; }
+    .mk-head { display: grid; grid-template-columns: 1fr 70px 34px; gap: 6px; align-items: center; }
+    .mk-x { background: #fee2e2; color: #991b1b; border: 0; border-radius: 8px; height: 34px; }
+    .mk-stu { max-height: 220px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px; }
+    .mk-stu label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+    .mk-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+    .mk-row > span { flex: 1; }
+    .btn.sm { width: auto; padding: 6px 14px; margin: 0; }
+    /* ---- پرنٹ / پی ڈی ایف ---- */
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4; margin: 9mm; }
+      body.printing .app, body.printing .nav, body.printing #msg { display: none !important; }
+      body.printing #printArea { display: block !important; background: #fff; color: #000; font-family: var(--font-app); font-size: 13px; line-height: 1.9; direction: rtl; }
+    }
+    #printArea h1 { text-align: center; font-size: 26px; margin: 0; line-height: 1.6; }
+    #printArea h2 { text-align: center; font-size: 20px; margin: 0 0 6px; line-height: 1.6; }
+    #printArea h3 { text-align: center; font-size: 16px; margin: 8px 0 2px; text-decoration: underline; }
+    #printArea table { border-collapse: collapse; width: 100%; }
+    #printArea td, #printArea th { border: 1px solid #000; padding: 1px 5px; text-align: center; }
+    #printArea .pr-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; border-bottom: 2px solid #000; margin: 6px 0 8px; padding-bottom: 2px; font-weight: bold; }
+    #printArea .pr-line { margin-top: 6px; font-weight: bold; }
+    #printArea .pr-grp { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
+    #printArea .pr-main { flex: 1; }
+    #printArea .pr-box { width: 92px; border: 1px solid #000; text-align: center; display: flex; flex-direction: column; justify-content: space-between; margin-top: 8px; }
+    #printArea .pr-box div { border-bottom: 1px solid #000; padding: 1px 3px; }
+    #printArea .pr-box div:last-child { border-bottom: 0; font-weight: bold; }
+    #printArea .pr-att td, #printArea .pr-att th { padding: 3px 6px; }
+    #printArea .pr-res { margin-top: 8px; text-align: center; font-size: 17px; font-weight: bold; border: 2px solid #000; padding: 2px; }
   </style>
 </head>
 <body>
@@ -270,6 +321,7 @@
     <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 20h.01"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-5M12 17V8M16 17v-3"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a7 7 0 0 1 4 7"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/></symbol>
   </defs>
 </svg>
 
@@ -388,8 +440,6 @@
       <button id="fixBtn" type="button" class="btn b-navy" onclick="fixAttendance()"><svg class="ic"><use href="#i-check"/></svg>درست کریں</button>
     </div>
 
-    <div class="divider"><i></i><b>❖</b><i></i></div>
-
     <div class="card amber">
       <h3 class="card-title"><svg class="ic"><use href="#i-clock"/></svg>استاد دیر سے آئیں تو</h3>
       <p class="ov-note">
@@ -398,6 +448,45 @@
         اوپر کے خانے میں پن لکھ کر (اگر لگا ہو) یہ بٹن دبائیں۔ کام کے بعد موڈ بند کر دیں۔
       </p>
       <button id="ovBtn" type="button" class="btn b-orange" onclick="toggleOverride()"><svg class="ic"><use href="#i-toggle"/></svg><span id="ovBtnLabel">استاد کی تاخیر کا موڈ چالو کریں</span></button>
+    </div>
+    <div class="card">
+      <h3 class="card-title t-teal"><svg class="ic"><use href="#i-cal"/></svg>چھٹیاں</h3>
+      <div class="field">
+        <svg class="ic"><use href="#i-cal"/></svg>
+        <select id="holType" onchange="syncHolType()">
+          <option value="سالانہ چھٹیاں">سالانہ چھٹیاں</option>
+          <option value="ششماہی چھٹیاں">ششماہی چھٹیاں</option>
+          <option value="دیگر چھٹی">دیگر چھٹی</option>
+          <option value="طالب علم کی چھٹی">کسی ایک طالب علم کی چھٹی</option>
+        </select>
+      </div>
+      <div class="field" id="holStudentWrap" style="display:none">
+        <svg class="ic"><use href="#i-user"/></svg>
+        <input type="text" id="holStudent" class="ltr" name="holiday_student_id" placeholder="طالب علم کی ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="two">
+        <div><label class="lab">کہاں سے (پہلا دن)</label><div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="holFrom"></div></div>
+        <div><label class="lab">کہاں تک (آخری دن)</label><div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="holTo"></div></div>
+      </div>
+      <label class="lab" id="holNoteLabel">کس چیز کی چھٹی؟ (اختیاری)</label>
+      <div class="field">
+        <input type="text" id="holNote" style="padding-right:12px" name="holiday_note" placeholder="مثلاً سالانہ امتحان کے بعد کی چھٹیاں" autocomplete="off" maxlength="120">
+      </div>
+      <label class="sw-row"><span>دونوں کلاسوں کے لیے لگائیں</span><input type="checkbox" class="sw" id="holAll"></label>
+      <div class="field">
+        <svg class="ic"><use href="#i-lock"/></svg>
+        <input type="text" id="holPin" class="pin-input" name="holiday_pin_field" placeholder="پن (اگر لگا ہو)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" maxlength="12">
+      </div>
+      <button id="holBtn" type="button" class="btn b-navy" onclick="addHolidayUI()"><svg class="ic"><use href="#i-cal-plus"/></svg>چھٹی سیٹ کریں</button>
+      <button type="button" class="btn b-outline" style="margin-top:8px" onclick="loadHolidays()">چھٹیوں کی فہرست دیکھیں</button>
+      <div id="holList"></div>
+    <div class="info">
+      <svg class="ic"><use href="#i-info"/></svg>
+      <div>
+        <p>چھٹی کے دنوں میں حاضری نہیں لگتی، خودکار غیر حاضری نہیں لگتی، اور رپورٹ کے «کل کلاس دن» میں یہ دن شامل نہیں ہوتے۔ ایک دن کی چھٹی کے لیے «سے» اور «تک» میں ایک ہی تاریخ رکھیں۔ اتوار کی چھٹی پہلے سے خود چلتی ہے۔</p>
+        <p><b>کسی ایک طالب علم کی چھٹی:</b> کلاس جاری رہتی ہے۔ ان دنوں رات کو اس طالب علم کو «غیر حاضر» کی جگہ «رخصت» لگتی ہے، اور غیر حاضر فہرست میں اس کی حیثیت پہلے سے «رخصت» چنی ہوتی ہے۔ وہ خود آ کر اسکین کرے تو عام حاضری لگ جاتی ہے۔</p>
+      </div>
+    </div>
     </div>
   </section>
 
@@ -454,46 +543,52 @@
     <div class="card" id="resultCard" style="display:none"><div id="searchResults" class="table-wrap"></div></div>
   </section>
 
-  <!-- ======== چھٹیاں ======== -->
-  <section class="tab" id="tab-holiday">
-    <div class="card">
-      <h3 class="card-title t-teal">چھٹیاں سیٹ کریں</h3>
-      <div class="field">
-        <svg class="ic"><use href="#i-cal"/></svg>
-        <select id="holType" onchange="syncHolType()">
-          <option value="سالانہ چھٹیاں">سالانہ چھٹیاں</option>
-          <option value="ششماہی چھٹیاں">ششماہی چھٹیاں</option>
-          <option value="دیگر چھٹی">دیگر چھٹی</option>
-          <option value="طالب علم کی چھٹی">کسی ایک طالب علم کی چھٹی</option>
-        </select>
-      </div>
-      <div class="field" id="holStudentWrap" style="display:none">
-        <svg class="ic"><use href="#i-user"/></svg>
-        <input type="text" id="holStudent" class="ltr" name="holiday_student_id" placeholder="طالب علم کی ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
-      </div>
+  <!-- ======== امتحان ======== -->
+  <section class="tab" id="tab-exam">
+    <div class="card" id="exSearchCard">
+      <h3 class="card-title t-green"><svg class="ic"><use href="#i-search"/></svg>تلاش (رزلٹ اور پی ڈی ایف)</h3>
+      <div class="field"><svg class="ic"><use href="#i-user"/></svg>
+        <input type="text" id="exQ" placeholder="طالب علم کا نام یا ID (خالی ہو تو سب)" autocomplete="off" onkeydown="if(event.key==='Enter') exSearch()"></div>
+      <div class="field"><svg class="ic"><use href="#i-report"/></svg>
+        <select id="exKind" onchange="exKindChange()">
+          <option value="ALL">تمام امتحان</option>
+          <option value="سالانہ">سالانہ امتحان رزلٹ</option>
+          <option value="ششماہی">ششماہی امتحان رزلٹ</option>
+          <option value="ماہانہ">مہینے ٹیسٹ کا رزلٹ</option>
+        </select></div>
+      <div class="field"><svg class="ic"><use href="#i-cal"/></svg><select id="exYear"></select></div>
+      <div class="field" id="exMonthWrap"><svg class="ic"><use href="#i-cal"/></svg><select id="exMonth"></select></div>
+      <div class="field" id="exSemWrap"><svg class="ic"><use href="#i-clock"/></svg>
+        <select id="exSem"><option value="ALL">تمام سمسٹر</option><option value="پہلا سمسٹر">پہلا سمسٹر</option><option value="دوسرا سمسٹر">دوسرا سمسٹر</option></select></div>
       <div class="two">
-        <div><label class="lab">کہاں سے (پہلا دن)</label><div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="holFrom"></div></div>
-        <div><label class="lab">کہاں تک (آخری دن)</label><div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="holTo"></div></div>
+        <div><label class="lab">پی ڈی ایف میں حاضری: سے (اختیاری)</label><div class="field"><input type="date" id="exFrom" style="padding-right:12px"></div></div>
+        <div><label class="lab">تک (اختیاری)</label><div class="field"><input type="date" id="exTo" style="padding-right:12px"></div></div>
       </div>
-      <label class="lab" id="holNoteLabel">کس چیز کی چھٹی؟ (اختیاری)</label>
-      <div class="field">
-        <input type="text" id="holNote" style="padding-right:12px" name="holiday_note" placeholder="مثلاً سالانہ امتحان کے بعد کی چھٹیاں" autocomplete="off" maxlength="120">
-      </div>
-      <label class="sw-row"><span>دونوں کلاسوں کے لیے لگائیں</span><input type="checkbox" class="sw" id="holAll"></label>
-      <div class="field">
-        <svg class="ic"><use href="#i-lock"/></svg>
-        <input type="text" id="holPin" class="pin-input" name="holiday_pin_field" placeholder="پن (اگر لگا ہو)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" maxlength="12">
-      </div>
-      <button id="holBtn" type="button" class="btn b-navy" onclick="addHolidayUI()"><svg class="ic"><use href="#i-cal-plus"/></svg>چھٹی سیٹ کریں</button>
-      <button type="button" class="btn b-outline" style="margin-top:8px" onclick="loadHolidays()">چھٹیوں کی فہرست دیکھیں</button>
-      <div id="holList"></div>
+      <button id="exSearchBtn" type="button" class="btn" onclick="exSearch()"><svg class="ic"><use href="#i-search"/></svg>تلاش کریں</button>
+      <div id="exResults" style="margin-top:10px"></div>
     </div>
-    <div class="info">
-      <svg class="ic"><use href="#i-info"/></svg>
-      <div>
-        <p>چھٹی کے دنوں میں حاضری نہیں لگتی، خودکار غیر حاضری نہیں لگتی، اور رپورٹ کے «کل کلاس دن» میں یہ دن شامل نہیں ہوتے۔ ایک دن کی چھٹی کے لیے «سے» اور «تک» میں ایک ہی تاریخ رکھیں۔ اتوار کی چھٹی پہلے سے خود چلتی ہے۔</p>
-        <p><b>کسی ایک طالب علم کی چھٹی:</b> کلاس جاری رہتی ہے۔ ان دنوں رات کو اس طالب علم کو «غیر حاضر» کی جگہ «رخصت» لگتی ہے، اور غیر حاضر فہرست میں اس کی حیثیت پہلے سے «رخصت» چنی ہوتی ہے۔ وہ خود آ کر اسکین کرے تو عام حاضری لگ جاتی ہے۔</p>
+
+    <div class="card" id="exEntryCard">
+      <h3 class="card-title t-navy"><svg class="ic"><use href="#i-report"/></svg>امتحان کے نمبر درج کریں</h3>
+      <label class="lab">مارک شیٹ چنیں</label>
+      <div class="field"><select id="exEntrySel" onchange="exEntryOpen()" style="padding-right:12px"></select></div>
+      <div class="field" id="exSecWrap" style="display:none"><select id="exSecSel" onchange="renderEntry()" style="padding-right:12px"></select></div>
+      <div class="ex-tbl" id="exEntryTbl"></div>
+      <div id="exEntryBar" style="display:none">
+        <div class="field"><svg class="ic"><use href="#i-lock"/></svg>
+          <input type="text" id="exPinEntry" class="pin-input" name="ex_pin_entry" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>
+        <button type="button" class="btn b-navy" onclick="exSaveMarksUI()"><svg class="ic"><use href="#i-check"/></svg>نمبر محفوظ کریں</button>
       </div>
+    </div>
+
+    <div class="card" id="exMakeCard">
+      <h3 class="card-title t-teal"><svg class="ic"><use href="#i-exam"/></svg>مارک شیٹ تیار کریں</h3>
+      <div class="two">
+        <button type="button" class="btn" onclick="mkNew('ششماہی')">+ ششماہی / سالانہ</button>
+        <button type="button" class="btn b-outline" onclick="mkNew('ماہانہ')">+ ماہانہ ٹیسٹ</button>
+      </div>
+      <div id="mkList"></div>
+      <div id="mkForm"></div>
     </div>
   </section>
 
@@ -512,16 +607,13 @@
     </div>
 
     <div class="card">
-      <h3 class="card-title t-navy">فونٹ</h3>
+      <h3 class="card-title t-navy">فونٹ اور رنگ</h3>
       <label class="lab">پورے ایپ کا فونٹ</label>
       <div class="field"><select id="prefFontApp" style="padding-right:12px" onchange="onFontChange()"></select></div>
       <label class="lab">ہیڈر میں نام کا فونٹ</label>
       <div class="field"><select id="prefFontBrand" style="padding-right:12px" onchange="onFontChange()"></select></div>
       <div class="font-preview" id="fontPreview">مکتب دار الفلاح | حاضری 123</div>
-    </div>
-
-    <div class="card">
-      <h3 class="card-title t-teal">رنگ</h3>
+      <div class="divider"><i></i><b>❖</b><i></i></div>
       <label class="lab">معیاری رنگ چنیں</label>
       <div class="swatches" id="swatches"></div>
       <div class="color-row"><span>اپنی مرضی کا رنگ</span><input type="color" id="themeCustom" value="#0f5a38" onchange="setThemeCustom(this.value)"></div>
@@ -563,11 +655,12 @@
   </section>
 
   <!-- ======== نیچے کی پٹی ======== -->
+  <div id="printArea"></div>
   <nav class="nav">
     <button class="nav-btn on" type="button" data-tab="home" onclick="showTab('home')"><svg class="ic"><use href="#i-home"/></svg>ہوم</button>
     <button class="nav-btn" type="button" data-tab="attend" onclick="showTab('attend')"><svg class="ic"><use href="#i-check-cal"/></svg>حاضری</button>
     <button class="nav-btn" type="button" data-tab="report" onclick="showTab('report')"><svg class="ic"><use href="#i-chart"/></svg>رپورٹ</button>
-    <button class="nav-btn" type="button" data-tab="holiday" onclick="showTab('holiday')"><svg class="ic"><use href="#i-cal"/></svg>چھٹیاں</button>
+    <button class="nav-btn" type="button" data-tab="exam" onclick="showTab('exam')"><svg class="ic"><use href="#i-exam"/></svg>امتحان</button>
     <button class="nav-btn" type="button" data-tab="settings" onclick="showTab('settings')"><svg class="ic"><use href="#i-sliders"/></svg>ترتیبات</button>
   </nav>
 </div>
@@ -840,35 +933,54 @@
     return out.data;
   }
 
+  // Apps Script کو پہلے سے جگا دیں تاکہ پہلی اسکین پر انتظار نہ ہو
+  function warmUp() { try { fetch(API_URL + "?cls=" + currentClass, { mode: "no-cors", cache: "no-store" }).catch(() => {}); } catch (e) {} }
+  warmUp();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) warmUp(); });
+  setInterval(() => { if (cameraRunning) warmUp(); }, 240000);
+
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[ch]);
   }
 
+  // ہر ID الگ الگ پروسیس ہوتی ہے: ایک کا جواب آنے کا انتظار کیے بغیر اگلا طالب علم اسکین ہو سکتا ہے
+  const recentScans = {};
+  let audioCtx = null;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.12);
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+  }
   function sendAttendance(rawValue, mode) {
-    if (isProcessingScan) return;
     const cleanId = String(rawValue || "").trim().toUpperCase();
     if (!cleanId) {
       showMessage("⚠️ QR میں طالب علم کی ID موجود نہیں ہے۔", "#f8d7da");
       return;
     }
-    isProcessingScan = true;
-    showMessage("⏳ حاضری لگ رہی ہے (" + cleanId + ")...", "#fff3cd");
+    const now = Date.now();
+    if (recentScans[cleanId] && now - recentScans[cleanId] < 8000) return;   // ایک ہی QR بار بار نہ جائے
+    recentScans[cleanId] = now;
+    beep();
+    showMessage("⏳ " + cleanId + " اسکین ہو گیا، حاضری لگ رہی ہے...", "#fff3cd");
 
     api("markAttendance", cleanId, mode || "QR Scan", scanOverride, overridePin)
       .then(res => {
         showMessage(res && res.message ? res.message : "جواب موصول نہیں ہوا۔", res && res.success ? "#d4edda" : "#f8d7da");
-        setTimeout(() => { isProcessingScan = false; }, 2500);
       })
       .catch(err => {
-        showMessage("❌ خرابی: " + (err && err.message ? err.message : err), "#f8d7da");
-        setTimeout(() => { isProcessingScan = false; }, 2500);
+        delete recentScans[cleanId];
+        showMessage("❌ " + cleanId + ": " + (err && err.message ? err.message : err), "#f8d7da");
       });
   }
 
   function onScanSuccess(decodedText) {
-    if (!isProcessingScan) sendAttendance(decodedText, "QR Scan");
+    sendAttendance(decodedText, "QR Scan");
   }
 
   function onScanFailure(error) {
@@ -923,6 +1035,7 @@
     }
 
     startBtn.disabled = true;
+    warmUp();
     showMessage("⏳ کیمرہ شروع کیا جا رہا ہے۔ اجازت مانگے تو Allow دبائیں۔", "#fff3cd");
 
     const config = { fps: 10, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 };
@@ -1122,7 +1235,7 @@
 
   // =================== ایپ کا ڈھانچہ: ٹیبز، ہیڈر، اطلاعات، ترتیبات ===================
   let currentTab = "home";
-  const TAB_TITLES = { attend: "حاضری درست کریں", report: "حاضری رپورٹس", holiday: "چھٹیاں سیٹ کریں", settings: "ترتیبات" };
+  const TAB_TITLES = { attend: "حاضری درست کریں", report: "حاضری رپورٹس", exam: "امتحان", settings: "ترتیبات" };
 
   function showTab(name) {
     if (name !== "home" && cameraRunning) stopCamera(true);
@@ -1135,6 +1248,7 @@
     document.getElementById("msg").style.display = "none";
     window.scrollTo(0, 0);
     if (name === "report") refreshAbsentBadge();
+    if (name === "exam") exOnShow();
     if (name === "settings") { renderClassInfo(); renderAppearanceUI(); refreshPinStatus(); }
   }
 
@@ -1430,6 +1544,7 @@
   }
   function openAppearance() {
     showTab("settings");
+    document.getElementById("cardBrand").classList.add("open");
     setTimeout(() => document.getElementById("cardBrand").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
@@ -1477,6 +1592,378 @@
   refreshNotices();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+
+
+  // =================== کھلنے والے کارڈ (ترتیبات، حاضری، امتحان) ===================
+  const accHooks = {};
+  function initAcc(root, openFirst) {
+    root.querySelectorAll(":scope > .card").forEach((card, i) => {
+      const h = card.querySelector(":scope > .card-title");
+      if (!h || card.classList.contains("acc")) return;
+      const body = document.createElement("div");
+      body.className = "acc-body";
+      while (h.nextSibling) body.appendChild(h.nextSibling);
+      card.appendChild(body);
+      card.classList.add("acc");
+      if (openFirst && i === 0) card.classList.add("open");
+      h.addEventListener("click", () => {
+        card.classList.toggle("open");
+        if (card.classList.contains("open") && accHooks[card.id]) accHooks[card.id]();
+      });
+    });
+  }
+  initAcc(document.getElementById("tab-settings"), false);
+  initAcc(document.getElementById("tab-attend"), true);
+  initAcc(document.getElementById("tab-exam"), false);
+
+  // =================== امتحان ===================
+  const EXAM_PLACE = "چھایا نگر، امراوتی";
+  const esc = escapeHtml;
+  let exInit = false, exStudents = null, entry = null, mk = null;
+
+  function fmtD(iso) { if (!iso) return ""; const p = iso.split("-"); return (+p[2]) + " " + URDU_MONTHS[+p[1] - 1] + " " + p[0]; }
+  function monthName(m) { return URDU_MONTHS[(+m) - 1] || m; }
+  function pinOf(id) { const el = document.getElementById(id); return el ? el.value : ""; }
+  function busy(btn, on) { if (btn) btn.disabled = on; }
+  function exEnsureStudents() {
+    if (exStudents) return Promise.resolve(exStudents);
+    return api("studentsList").then(l => (exStudents = l || []));
+  }
+
+  function exOnShow() {
+    if (exInit) return;
+    exInit = true;
+    const y = new Date().getFullYear(), ys = document.getElementById("exYear");
+    ys.innerHTML = '<option value="ALL">تمام سال</option>';
+    for (let i = y - 1; i <= y + 3; i++) ys.innerHTML += '<option value="' + i + '"' + (i === y ? " selected" : "") + ">" + i + "</option>";
+    document.getElementById("exMonth").innerHTML = '<option value="ALL">تمام مہینے</option>' +
+      URDU_MONTHS.map((m, i) => '<option value="' + String(i + 1).padStart(2, "0") + '">' + m + "</option>").join("");
+    exKindChange();
+  }
+  function exKindChange() {
+    const k = document.getElementById("exKind").value;
+    document.getElementById("exMonthWrap").style.display = (k === "ماہانہ" || k === "ALL") ? "" : "none";
+    document.getElementById("exSemWrap").style.display = (k === "سالانہ" || k === "ششماہی" || k === "ALL") ? "" : "none";
+  }
+
+  // ---- تلاش ----
+  function exSearch() {
+    const v = id => document.getElementById(id).value;
+    const box = document.getElementById("exResults"), btn = document.getElementById("exSearchBtn");
+    busy(btn, true);
+    box.innerHTML = "<p>⏳ تلاش ہو رہی ہے...</p>";
+    api("examSearch", v("exQ").trim(), v("exKind"), v("exYear"), v("exMonth"), v("exSem")).then(rows => {
+      busy(btn, false);
+      if (!rows || !rows.length) { box.innerHTML = "<p>کوئی رزلٹ نہیں ملا۔ (نمبر درج ہونے کے بعد ہی رزلٹ بنتا ہے)</p>"; return; }
+      let html = "", last = "";
+      rows.forEach(r => {
+        if (r.studentId !== last) { html += '<h4 class="ex-st">' + esc(r.name) + " <small>(" + esc(r.studentId) + ")</small></h4>"; last = r.studentId; }
+        html += '<div class="ex-res"><div><b>' + esc(r.title) + "</b><br><small>" + fmtD(r.date) +
+          (r.semester ? " | " + esc(r.semester) : "") + '</small></div><div class="ex-score"><b>' + r.total + "</b>/" + r.max +
+          '<span class="bdg ' + (r.passed ? "ok" : "no") + '">' + (r.passed ? "پاس" : "فیل") + '</span></div>' +
+          '<button type="button" class="btn b-outline ex-pdf" data-s="' + esc(r.studentId) + '" data-e="' + esc(r.examId) + '">PDF</button></div>';
+      });
+      box.innerHTML = html;
+    }).catch(err => { busy(btn, false); box.innerHTML = "<p style='color:#dc2626'>❌ " + esc(err.message) + "</p>"; });
+  }
+  document.getElementById("exResults").addEventListener("click", ev => {
+    const b = ev.target.closest(".ex-pdf");
+    if (b) exPdf(b.dataset.s, b.dataset.e, b);
+  });
+  function exPdf(sid, eid, btn) {
+    busy(btn, true);
+    showMessage("⏳ پی ڈی ایف تیار ہو رہی ہے...", "#fff3cd");
+    api("examReport", sid, eid, document.getElementById("exFrom").value, document.getElementById("exTo").value).then(d => {
+      busy(btn, false);
+      document.getElementById("msg").style.display = "none";
+      const a = document.getElementById("printArea");
+      a.innerHTML = buildReport(d);
+      document.body.classList.add("printing");
+      setTimeout(() => window.print(), 350);
+    }).catch(err => { busy(btn, false); showMessage("❌ " + err.message, "#f8d7da"); });
+  }
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+
+  function buildReport(d) {
+    const e = d.exam, st = d.student, sc = d.score, at = d.attendance;
+    const secs = e.sections, gp = e.groupPass || {};
+    const cell = v => (v === "" || v == null) ? "&nbsp;" : esc(v);
+    let h = "<h2>" + esc(e.type) + " امتحان" + (e.semester ? " (" + esc(e.semester) + ")" : "") + "</h2>" +
+      "<h1>" + esc(prefs.brandName) + ' <small style="font-size:14px">' + EXAM_PLACE + "</small></h1>" +
+      '<div class="pr-info"><span>طالبِ علم کا نام:- ' + esc(st.name) + "</span><span>ID:- " + esc(st.id) + "</span>" +
+      (st.area ? "<span>محلہ:- " + esc(st.area) + "</span>" : "") +
+      (e.className ? "<span>کلاس:- " + esc(e.className) + "</span>" : "") +
+      (e.paperSet ? "<span>پیپر سیٹ:- (" + esc(e.paperSet) + ")</span>" : "") +
+      "<span>تاریخ:- " + fmtD(e.date) + "</span></div>";
+
+    // حصے (ممتحن)، گروپ کے حساب سے
+    let i = 0;
+    while (i < secs.length) {
+      let j = i; while (j + 1 < secs.length && secs[j + 1].g === secs[i].g) j++;
+      const g = secs[i].g;
+      let main = "";
+      for (let k = i; k <= j; k++) {
+        const s = secs[k], mk_ = d.marks[k] || [];
+        const mx = s.heads.reduce((a, x) => a + (+x.max || 0), 0);
+        main += '<div class="pr-line">(' + (k + 1) + ") ممتحن کا نام:- " + esc(s.examiner) + " &nbsp; امتحان:- " + esc(s.subject) +
+          (s.syllabus ? " &nbsp; نصاب:- " + esc(s.syllabus) : "") + " &nbsp; کل نمبرات:- " + mx + (s.time ? " &nbsp; وقت:- " + esc(s.time) : "") + "</div>" +
+          "<table><tr>" + s.heads.map(x => "<th>" + esc(x.n) + " (" + x.max + ")</th>").join("") + "<th>کل نمبر (" + mx + ")</th></tr>" +
+          "<tr>" + s.heads.map((x, q) => "<td>" + cell(mk_[q]) + "</td>").join("") + "<td><b>" + (sc.filled ? sc.secTot[k] : "&nbsp;") + "</b></td></tr></table>";
+      }
+      const pass = Number(gp[g]) || 0;
+      const box = secs.slice(i, j + 1).map(s => "<div>☐ " + esc(s.subject || s.examiner) + "</div>").join("") +
+        (pass ? "<div>پاسنگ (" + pass + ")</div>" : "") + "<div>" + (sc.filled ? sc.groups[g] : "&nbsp;") + "</div>";
+      h += '<div class="pr-grp"><div class="pr-main">' + main + '</div><div class="pr-box">' + box + "</div></div>";
+      i = j + 1;
+    }
+    if (sc.filled) h += '<div class="pr-res">کل نمبر: ' + sc.total + " / " + sc.max + " &nbsp;|&nbsp; نتیجہ: " + (sc.passed ? "پاس" : "فیل") + "</div>";
+
+    // مہینے کا ٹیسٹ
+    if (d.monthly.length) {
+      h += "<h3>مہینے کا ٹیسٹ</h3>";
+      let sig = "", rows = "";
+      const flush = () => { if (rows) h += "<table>" + rows + "</table>"; rows = ""; };
+      d.monthly.forEach(m => {
+        const s2 = m.heads.map(x => x.n + x.max).join("|");
+        if (s2 !== sig) {
+          flush(); sig = s2;
+          rows += "<tr><th>مہینہ</th>" + m.heads.map(x => "<th>" + esc(x.n) + " (" + x.max + ")</th>").join("") +
+            "<th>کل نمبر (" + m.max + ")" + (m.pass ? " پاسنگ (" + m.pass + ")" : "") + "</th><th>پاس/فیل</th></tr>";
+        }
+        rows += "<tr><td>" + monthName(m.month) + "</td>" + m.heads.map((x, q) => "<td>" + cell(m.marks[q]) + "</td>").join("") +
+          "<td><b>" + (m.filled ? m.total : "&nbsp;") + "</b></td><td>" + (m.filled ? (m.passed ? "پاس" : "فیل") : "&nbsp;") + "</td></tr>";
+      });
+      flush();
+    }
+
+    // حاضری کی تفصیل (نوٹ کی جگہ)
+    h += "<h3>حاضری کی تفصیل</h3><p style='margin:0;text-align:center'>مدت: " + fmtD(at.from) + " سے " + fmtD(at.to) + "</p>" +
+      '<table class="pr-att"><tr><th>کل کلاس دن</th><th>حاضر</th><th>دیر</th><th>غیر حاضر</th><th>رخصت</th><th>بیماری</th><th>آیا (دن)</th><th>حاضری %</th></tr>' +
+      "<tr><td>" + at.classDays + "</td><td>" + at.present + "</td><td>" + at.late + "</td><td>" + at.absent + "</td><td>" + at.leave +
+      "</td><td>" + at.sick + "</td><td>" + at.attended + "</td><td><b>" + at.pct + "%</b></td></tr></table>";
+    return h;
+  }
+
+  // ---- نمبر درج کرنا ----
+  accHooks.exEntryCard = function () {
+    api("examList", "ALL", "ALL", "ALL").then(l => {
+      const sel = document.getElementById("exEntrySel");
+      sel.innerHTML = '<option value="">— مارک شیٹ چنیں —</option>' + (l || []).map(x =>
+        '<option value="' + esc(x.id) + '">' + esc(x.title) + " — " + fmtD(x.date) + " (درج: " + x.filled + ")</option>").join("");
+      if (!l || !l.length) showMessage("پہلے «مارک شیٹ تیار کریں» میں مارک شیٹ بنائیں۔", "#fff3cd");
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  };
+  function exEntryOpen() {
+    const id = document.getElementById("exEntrySel").value;
+    entry = null;
+    document.getElementById("exEntryTbl").innerHTML = "";
+    document.getElementById("exEntryBar").style.display = "none";
+    document.getElementById("exSecWrap").style.display = "none";
+    if (!id) return;
+    document.getElementById("exEntryTbl").innerHTML = "<p>⏳ لوڈ ہو رہا ہے...</p>";
+    api("examGet", id).then(d => {
+      entry = d;
+      const secs = d.exam.sections, sel = document.getElementById("exSecSel");
+      sel.innerHTML = secs.map((s, i) => '<option value="' + i + '">' + (i + 1) + ". " + esc(s.subject || s.examiner || "حصہ") +
+        (s.examiner && s.subject ? " — " + esc(s.examiner) : "") + "</option>").join("");
+      document.getElementById("exSecWrap").style.display = secs.length > 1 ? "" : "none";
+      renderEntry();
+    }).catch(err => { document.getElementById("exEntryTbl").innerHTML = "<p style='color:#dc2626'>❌ " + esc(err.message) + "</p>"; });
+  }
+  function renderEntry() {
+    if (!entry) return;
+    const si = +document.getElementById("exSecSel").value || 0, s = entry.exam.sections[si];
+    let h = "<table><thead><tr><th>نام</th><th>ID</th>" + s.heads.map(x => "<th>" + esc(x.n) + "<br>(" + x.max + ")</th>").join("") + "<th>کل</th></tr></thead><tbody>";
+    entry.students.forEach((st, k) => {
+      const row = (st.marks && st.marks[si]) || [];
+      h += "<tr><td style='text-align:right'>" + esc(st.name) + "</td><td class='ltr'>" + esc(st.id) + "</td>" +
+        s.heads.map((x, j) => '<td><input type="number" inputmode="decimal" step="0.5" min="0" max="' + x.max + '" data-k="' + k + '" data-j="' + j +
+          '" value="' + (row[j] === "" || row[j] == null ? "" : row[j]) + '"></td>').join("") +
+        '<td><b id="rt' + k + '">' + rowTotal(row) + "</b></td></tr>";
+    });
+    document.getElementById("exEntryTbl").innerHTML = h + "</tbody></table>";
+    document.getElementById("exEntryBar").style.display = entry.students.length ? "" : "none";
+    if (!entry.students.length) document.getElementById("exEntryTbl").innerHTML = "<p>اس مارک شیٹ میں کوئی طالب علم نہیں۔</p>";
+  }
+  function rowTotal(row) { return (row || []).reduce((a, x) => a + (x === "" || x == null || isNaN(+x) ? 0 : +x), 0); }
+  document.getElementById("exEntryTbl").addEventListener("input", ev => {
+    const el = ev.target; if (el.tagName !== "INPUT" || !entry) return;
+    const si = +document.getElementById("exSecSel").value || 0, k = +el.dataset.k, j = +el.dataset.j;
+    const st = entry.students[k], max = +el.max;
+    while (st.marks.length <= si) st.marks.push([]);
+    const arr = st.marks[si]; while (arr.length <= j) arr.push("");
+    arr[j] = el.value === "" ? "" : +el.value;
+    el.classList.toggle("bad", el.value !== "" && (+el.value > max || +el.value < 0));
+    document.getElementById("rt" + k).textContent = rowTotal(arr);
+  });
+  function exSaveMarksUI() {
+    if (!entry) return;
+    if (document.querySelector("#exEntryTbl input.bad")) { showMessage("❌ لال خانوں کے نمبر زیادہ ہیں، پہلے درست کریں۔", "#f8d7da"); return; }
+    const obj = {};
+    entry.students.forEach(st => {
+      if ((st.marks || []).some(sec => (sec || []).some(x => x !== "" && x != null))) obj[st.id] = st.marks;
+    });
+    showMessage("⏳ نمبر محفوظ ہو رہے ہیں...", "#fff3cd");
+    api("examSaveMarks", entry.exam.id, obj, pinOf("exPinEntry")).then(r => {
+      showMessage(r.message, r.success ? "#d4edda" : "#f8d7da");
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+
+  // ---- مارک شیٹ تیار کرنا ----
+  const mkH = a => a.map(x => ({ n: x[0], max: x[1] }));
+  function mkPreset(type) {
+    if (type === "ماہانہ") {
+      return { sections: [{ examiner: "", subject: "", syllabus: "", time: "", g: "1",
+        heads: mkH([["کلمات", 5], ["دعا", 5], ["حدیث", 5], ["سنت", 5], ["عقائد", 5], ["شرک", 5], ["مسائل", 5], ["تختی", 5]]) }], groupPass: { "1": 25 } };
+    }
+    return { sections: [
+      { examiner: "مفتی ساجد ندوی صاحب", subject: "ناظرہ قرآن", syllabus: "پ29 سے ملک-قلم نصف", time: "شام 6 بجے", g: "1",
+        heads: mkH([["قرات (1)", 15], ["قرات (2)", 15], ["اجرا (1)", 5], ["اجرا (2)", 5], ["لب ولہجہ", 10]]) },
+      { examiner: "مولانا اطہر صاحب", subject: "حفظِ سورہ", syllabus: "", time: "شام 6 بجے", g: "1",
+        heads: mkH([["حفظِ سورت (1)", 15], ["حفظِ سورت (2)", 15], ["سورت کا نام (1)", 5], ["سورت کا نام (2)", 5], ["ادائیگی حروف", 10]]) },
+      { examiner: "مولانا ارسلان صفی صاحب", subject: "ضروریاتِ دین", syllabus: "", time: "2 بجے سے 4 تک", g: "2",
+        heads: mkH([["کلمات", 10], ["دعائیں", 10], ["حدیث", 10], ["سنن و آداب", 10]]) },
+      { examiner: "مولانا شاکر اشاعتی صاحب", subject: "ضروریاتِ دین", syllabus: "", time: "2 بجے سے 4 تک", g: "2",
+        heads: mkH([["عقائد", 10], ["شرک و بدعت", 15], ["مسائل", 10], ["تختی", 15], ["وضو کا طریقہ", 10]]) }
+    ], groupPass: { "1": 75, "2": 75 } };
+  }
+  function mkAuto(x) {
+    if (x.type === "ماہانہ") return "ماہانہ ٹیسٹ - " + monthName(x.date.slice(5, 7)) + " " + x.date.slice(0, 4);
+    return x.type + " امتحان " + x.date.slice(0, 4) + (x.semester ? " (" + x.semester + ")" : "");
+  }
+  accHooks.exMakeCard = function () { mkLoadList(); };
+  function mkLoadList() {
+    api("examList", "ALL", "ALL", "ALL").then(l => {
+      document.getElementById("mkList").innerHTML = (l && l.length ? "<h4 style='margin:12px 0 0'>موجود مارک شیٹیں</h4>" : "") +
+        (l || []).map(x => '<div class="mk-row"><span><b>' + esc(x.title) + "</b><br><small>" + fmtD(x.date) + " | نمبر درج: " + x.filled +
+          '</small></span><button type="button" class="btn b-outline sm" data-id="' + esc(x.id) + '">کھولیں</button></div>').join("");
+    }).catch(() => {});
+  }
+  document.getElementById("mkList").addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-id]"); if (!b) return;
+    busy(b, true);
+    Promise.all([api("examGet", b.dataset.id), exEnsureStudents()]).then(r => {
+      const e = r[0].exam;
+      mk = { id: e.id, type: e.type, title: e.title, date: e.date, semester: e.semester, className: e.className, paperSet: e.paperSet,
+        sections: e.sections, groupPass: e.groupPass || {}, students: e.students && e.students.length ? e.students : null };
+      mkRender(); busy(b, false);
+      document.getElementById("mkForm").scrollIntoView({ behavior: "smooth" });
+    }).catch(err => { busy(b, false); showMessage("❌ " + err.message, "#f8d7da"); });
+  });
+  function mkNew(type) {
+    document.getElementById("exMakeCard").classList.add("open");
+    exEnsureStudents().then(() => {
+      const p = mkPreset(type);
+      mk = { id: "", type: type, title: "", date: todayLocal_(), semester: "", className: "", paperSet: "", sections: p.sections, groupPass: p.groupPass, students: null };
+      mkRender();
+      mkLoadList();
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+  const mkIn = (label, js, val, ph) => '<label class="lab">' + label + '</label><input class="mk-in" value="' + esc(val || "") + '" placeholder="' + (ph || "") + '" onchange="' + js + '">';
+  function mkRender() {
+    if (!mk) return;
+    const isM = mk.type === "ماہانہ";
+    let h = '<div class="divider"><i></i><b>❖</b><i></i></div><h4 style="margin:0">' + (mk.id ? "مارک شیٹ میں تبدیلی" : "نئی مارک شیٹ") + " — " + esc(mk.type) + "</h4>";
+    h += '<label class="lab">امتحان کی قسم</label><select class="mk-in" onchange="mkSetType(this.value)">' +
+      ["ششماہی", "سالانہ", "ماہانہ"].map(t => '<option' + (mk.type === t ? " selected" : "") + ">" + t + "</option>").join("") + "</select>";
+    h += '<label class="lab">تاریخ' + (isM ? " (اس سے مہینہ طے ہوگا)" : "") + '</label><input type="date" class="mk-in" value="' + mk.date + '" onchange="mk.date=this.value">';
+    if (!isM) h += '<label class="lab">سمسٹر</label><select class="mk-in" onchange="mk.semester=this.value">' +
+      ["", "پہلا سمسٹر", "دوسرا سمسٹر"].map(t => '<option value="' + t + '"' + (mk.semester === t ? " selected" : "") + ">" + (t || "— نہیں —") + "</option>").join("") + "</select>";
+    h += mkIn("عنوان (خالی ہو تو خود بنے گا)", "mk.title=this.value", mk.title, mkAuto(mk));
+    h += mkIn("کلاس", "mk.className=this.value", mk.className, "مثلاً ناظرہ قرآن");
+    if (!isM) h += mkIn("پیپر سیٹ", "mk.paperSet=this.value", mk.paperSet, "مثلاً ج");
+
+    mk.sections.forEach((s, i) => {
+      h += '<div class="mk-sec"><b>' + (isM ? "عنوانات اور نمبر" : "حصہ " + (i + 1) + " (ممتحن)") + "</b>";
+      if (!isM) {
+        h += mkIn("ممتحن کا نام", "mkSec(" + i + ",'examiner',this.value)", s.examiner) + mkIn("امتحان", "mkSec(" + i + ",'subject',this.value)", s.subject) +
+          mkIn("نصاب", "mkSec(" + i + ",'syllabus',this.value)", s.syllabus) + mkIn("وقت", "mkSec(" + i + ",'time',this.value)", s.time) +
+          mkIn("پاسنگ گروپ (جن حصوں کا پاسنگ مل کر ہو ان میں ایک ہی نمبر)", "mkSec(" + i + ",'g',this.value);mkRender()", s.g);
+      }
+      h += '<label class="lab">عنوان اور ان کے نمبر</label>';
+      s.heads.forEach((x, j) => {
+        h += '<div class="mk-head"><input value="' + esc(x.n) + '" placeholder="جیسے دعا" onchange="mkHead(' + i + "," + j + ",'n',this.value)\">" +
+          '<input type="number" inputmode="decimal" value="' + x.max + '" oninput="mkHead(' + i + "," + j + ",'max',this.value)\">" +
+          '<button type="button" class="mk-x" onclick="mkDelHead(' + i + "," + j + ')">✕</button></div>';
+      });
+      h += '<button type="button" class="btn b-outline sm" onclick="mkAddHead(' + i + ')">+ عنوان</button> ' +
+        (!isM ? '<button type="button" class="btn b-outline sm" onclick="mkDelSec(' + i + ')">حصہ ہٹائیں</button>' : "") +
+        '<div style="margin-top:6px">حصے کے کل نمبر: <b id="mkT' + i + '">' + mkSum(s) + "</b></div></div>";
+    });
+    if (!isM) h += '<button type="button" class="btn b-outline" onclick="mkAddSec()">+ ممتحن / حصہ شامل کریں</button>';
+    else h += '<div class="two"><input type="number" class="mk-in" id="mkAllMax" placeholder="ہر عنوان کے نمبر"><button type="button" class="btn b-outline sm" onclick="mkAllMax()">سب کے نمبر یہی کر دیں</button></div>';
+
+    const groups = [...new Set(mk.sections.map(s => s.g))];
+    h += '<div class="mk-sec"><b>پاس ہونے کے نمبر</b>' + groups.map(g => '<label class="lab">' + (isM ? "پاسنگ نمبر" : "گروپ " + esc(g) + " کے پاسنگ نمبر") +
+      '</label><input type="number" inputmode="decimal" class="mk-in" value="' + (mk.groupPass[g] || "") + '" oninput="mk.groupPass[\'' + esc(g) + '\']=+this.value"></label>').join("") + "</div>";
+
+    const all = exStudents || [], sel = mk.students;
+    h += '<div class="mk-sec"><b>طلباء: <span id="mkCount">' + (sel ? sel.length : all.length) + "</span> / " + all.length + "</b>" +
+      ' <button type="button" class="btn b-outline sm" onclick="mkStuAll(true)">سب</button> <button type="button" class="btn b-outline sm" onclick="mkStuAll(false)">کوئی نہیں</button>' +
+      '<details style="margin-top:6px"><summary>طلباء کی فہرست (نام اور ID)</summary><div class="mk-stu">' +
+      all.map(s => '<label><input type="checkbox" data-sid="' + esc(s.id) + '"' + (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> " + esc(s.name) + " <small class='ltr'>(" + esc(s.id) + ")</small></label>").join("") +
+      "</div></details></div>";
+
+    h += '<div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="exPinMk" class="pin-input" name="ex_pin_mk" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>' +
+      '<button type="button" class="btn b-navy" onclick="mkSave(false)"><svg class="ic"><use href="#i-check"/></svg>محفوظ کریں</button>' +
+      '<button type="button" class="btn b-outline" style="margin-top:8px" onclick="mkSaveAs()">نئے مہینے / تاریخ سے «Save As» کریں</button>' +
+      (mk.id ? '<button type="button" class="btn b-red" style="margin-top:8px" onclick="mkDelete()">یہ مارک شیٹ ہٹائیں</button>' : "");
+    document.getElementById("mkForm").innerHTML = h;
+  }
+  document.getElementById("mkForm").addEventListener("change", ev => {
+    const c = ev.target; if (!c.dataset || c.dataset.sid === undefined || !mk) return;
+    const all = (exStudents || []).map(s => s.id), cur = mk.students || all.slice();
+    mk.students = c.checked ? cur.concat(c.dataset.sid).filter((v, i, a) => a.indexOf(v) === i) : cur.filter(x => x !== c.dataset.sid);
+    document.getElementById("mkCount").textContent = mk.students.length;
+  });
+  function mkSum(s) { return s.heads.reduce((a, x) => a + (+x.max || 0), 0); }
+  function mkSec(i, k, v) { mk.sections[i][k] = v; }
+  function mkHead(i, j, k, v) {
+    mk.sections[i].heads[j][k] = k === "max" ? (+v || 0) : v;
+    const t = document.getElementById("mkT" + i); if (t) t.textContent = mkSum(mk.sections[i]);
+  }
+  function mkAddHead(i) { mk.sections[i].heads.push({ n: "", max: 5 }); mkRender(); }
+  function mkDelHead(i, j) { mk.sections[i].heads.splice(j, 1); mkRender(); }
+  function mkAddSec() { mk.sections.push({ examiner: "", subject: "", syllabus: "", time: "", g: "1", heads: [{ n: "", max: 10 }] }); mkRender(); }
+  function mkDelSec(i) { if (mk.sections.length > 1) { mk.sections.splice(i, 1); mkRender(); } }
+  function mkAllMax() { const v = +document.getElementById("mkAllMax").value; if (!v) return; mk.sections[0].heads.forEach(x => x.max = v); mkRender(); }
+  function mkStuAll(on) { mk.students = on ? null : []; mkRender(); }
+  function mkSetType(t) {
+    const wasM = mk.type === "ماہانہ";
+    mk.type = t;
+    if ((t === "ماہانہ") !== wasM && !mk.id) { const p = mkPreset(t); mk.sections = p.sections; mk.groupPass = p.groupPass; }
+    mkRender();
+  }
+  function mkSave(asNew) {
+    if (!mk) return;
+    const ex = JSON.parse(JSON.stringify(mk));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ex.date || "")) { showMessage("❌ تاریخ چنیں۔", "#f8d7da"); return; }
+    ex.title = (ex.title || "").trim() || mkAuto(ex);
+    ex.students = ex.students || [];
+    if (asNew) ex.id = "";
+    showMessage("⏳ محفوظ ہو رہا ہے...", "#fff3cd");
+    api("examSave", ex, pinOf("exPinMk")).then(r => {
+      showMessage(r.message, r.success ? "#d4edda" : "#f8d7da");
+      if (r.success) { mk.id = r.id; mk.title = ex.title; mkRender(); mkLoadList(); }
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+  function mkSaveAs() {
+    if (!mk) return;
+    const nd = prompt("نئی تاریخ لکھیں (سال-مہینہ-دن، مثلاً 2026-12-05):", mk.date);
+    if (!nd) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nd)) { showMessage("❌ تاریخ کی شکل درست نہیں۔", "#f8d7da"); return; }
+    const auto = !mk.title || mk.title === mkAuto(mk);
+    mk.date = nd; if (auto) mk.title = mkAuto(mk);
+    mk.id = "";
+    mkSave(true);
+  }
+  function mkDelete() {
+    if (!mk || !mk.id || !confirm("یہ مارک شیٹ اور اس کے سب نمبر ہمیشہ کے لیے ہٹا دیں؟")) return;
+    api("examDelete", mk.id, pinOf("exPinMk")).then(r => {
+      showMessage(r.message, r.success ? "#d4edda" : "#f8d7da");
+      if (r.success) { mk = null; document.getElementById("mkForm").innerHTML = ""; mkLoadList(); }
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
   }
 
 </script>
