@@ -265,7 +265,12 @@
     .mk-head { display: grid; grid-template-columns: 1fr 70px 34px; gap: 6px; align-items: center; }
     .mk-x { background: #fee2e2; color: #991b1b; border: 0; border-radius: 8px; height: 34px; }
     .mk-stu { max-height: 220px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px; }
-    .mk-stu label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+    .mk-stu label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+    .mk-stu input[type=checkbox] { width: 22px !important; height: 22px; flex: none; margin: 0 !important; padding: 0 !important; }
+    .mk-stu label > span { flex: 1; min-width: 0; line-height: 1.7; }
+    .mk-stu .ps-line { flex-basis: 100%; display: flex; gap: 8px; align-items: center; }
+    .mk-stu .ps-line .ns-in { flex: 1; min-width: 0; width: auto; }
+    .mk-stu .ns-in { flex-basis: 100%; width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; box-sizing: border-box; background: #fff; }
     .ps-sel { width: auto !important; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: #fff; }
     .mk-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
     .mk-row > span { flex: 1; }
@@ -1846,7 +1851,7 @@
     busy(b, true);
     Promise.all([api("examGet", b.dataset.id), exEnsureStudents()]).then(r => {
       const e = r[0].exam;
-      mk = { id: e.id, type: e.type, title: e.title, date: e.date, semester: e.semester, className: e.className, paperSets: e.paperSets || {},
+      mk = { id: e.id, type: e.type, title: e.title, date: e.date, semester: e.semester, className: e.className, paperSets: e.paperSets || {}, syllabi: e.syllabi || {},
         sections: e.sections, groupPass: e.groupPass || {}, students: e.students && e.students.length ? e.students : null };
       mkRender(); busy(b, false);
       document.getElementById("mkForm").scrollIntoView({ behavior: "smooth" });
@@ -1856,7 +1861,7 @@
     document.getElementById("exMakeCard").classList.add("open");
     exEnsureStudents().then(() => {
       const p = mkPreset(type);
-      mk = { id: "", type: type, title: "", date: todayLocal_(), semester: "", className: "", paperSets: {}, sections: p.sections, groupPass: p.groupPass, students: null };
+      mk = { id: "", type: type, title: "", date: todayLocal_(), semester: "", className: "", paperSets: {}, syllabi: {}, sections: p.sections, groupPass: p.groupPass, students: null };
       mkRender();
       mkLoadList();
     }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
@@ -1878,7 +1883,7 @@
       h += '<div class="mk-sec"><b>' + (isM ? "عنوانات اور نمبر" : "حصہ " + (i + 1) + " (ممتحن)") + "</b>";
       if (!isM) {
         h += mkIn("ممتحن کا نام", "mkSec(" + i + ",'examiner',this.value)", s.examiner) + mkIn("امتحان", "mkSec(" + i + ",'subject',this.value)", s.subject) +
-          mkIn("نصاب", "mkSec(" + i + ",'syllabus',this.value)", s.syllabus) + mkIn("وقت", "mkSec(" + i + ",'time',this.value)", s.time) +
+          mkIn("وقت", "mkSec(" + i + ",'time',this.value)", s.time) +
           mkIn("پاسنگ گروپ (جن حصوں کا پاسنگ مل کر ہو ان میں ایک ہی نمبر)", "mkSec(" + i + ",'g',this.value);mkRender()", s.g);
       }
       h += '<label class="lab">عنوان اور ان کے نمبر</label>';
@@ -1905,7 +1910,8 @@
       '<details style="margin-top:6px"><summary>طلباء کی فہرست (تمام کلاسیں، جسے چاہیں چنیں)</summary><input class="mk-in" placeholder="نام یا ID سے ڈھونڈیں" oninput="mkFilter(this.value)"><div class="mk-stu">' +
       all.map(s => '<label data-q="' + esc((s.name + " " + s.sid + " " + s.cl).toLowerCase()) + '"><input type="checkbox" data-sid="' + esc(s.id) + '"' +
         (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> <span style='flex:1'>" + esc(s.name) + " <small class='ltr'>(" + esc(s.sid) + " • " + esc(s.cl) + ")</small></span>" +
-        (isM ? "" : '<select class="ps-sel" data-ps="' + esc(s.id) + '" title="پیپر سیٹ">' + PAPER_SETS.map(p => '<option value="' + p + '"' + ((mk.paperSets || {})[s.id] === p ? " selected" : "") + ">" + (p || "سیٹ؟") + "</option>").join("") + "</select>") +
+        (isM ? "" : '<div class="ps-line"><select class="ps-sel" data-ps="' + esc(s.id) + '" title="پیپر سیٹ">' + PAPER_SETS.map(p => '<option value="' + p + '"' + ((mk.paperSets || {})[s.id] === p ? " selected" : "") + ">" + (p || "سیٹ؟") + "</option>").join("") + "</select>" +
+          '<input class="ns-in" data-ns="' + esc(s.id) + '" value="' + esc((mk.syllabi || {})[s.id] || "") + '" placeholder="ناظرہ قرآن کا نصاب (اس طالب علم کا)"></div>') +
         "</label>").join("") +
       "</div></details></div>";
 
@@ -1917,6 +1923,7 @@
   }
   document.getElementById("mkForm").addEventListener("change", ev => {
     const c = ev.target; if (!c.dataset || !mk) return;
+    if (c.dataset.ns !== undefined) { mk.syllabi = mk.syllabi || {}; mk.syllabi[c.dataset.ns] = c.value.trim(); return; }
     if (c.dataset.ps !== undefined) { mk.paperSets = mk.paperSets || {}; mk.paperSets[c.dataset.ps] = c.value; return; }
     if (c.dataset.sid === undefined) return;
     const all = (exStudents || []).map(s => s.id), cur = mk.students || all.slice();
@@ -1924,6 +1931,7 @@
     document.getElementById("mkCount").textContent = mk.students.length;
   });
   const PAPER_SETS = ["", "الف", "ب", "ج"];
+  function mkSyl(p, v) { mk.syllabi = mk.syllabi || {}; mk.syllabi[p] = v.trim(); }
   function mkPsAll(v) {
     if (!v) return;
     const ids = mk.students || (exStudents || []).map(s => s.id);
@@ -1962,6 +1970,9 @@
     const keep = ex.students.length ? ex.students : (exStudents || []).map(s => s.id), ps = {};
     keep.forEach(id => { if ((ex.paperSets || {})[id]) ps[id] = ex.paperSets[id]; });
     ex.paperSets = ps;
+    const sy = {};
+    keep.forEach(id => { if ((ex.syllabi || {})[id]) sy[id] = ex.syllabi[id]; });
+    ex.syllabi = sy;
     if (asNew) ex.id = "";
     showMessage("⏳ محفوظ ہو رہا ہے...", "#fff3cd");
     api("examSave", ex, pinOf("exPinMk")).then(r => {
