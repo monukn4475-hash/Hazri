@@ -1,8 +1,8 @@
 // Service Worker: ایپ کی فائلیں اور QR لائبریری فون میں محفوظ رہتی ہیں، اس لیے ایپ فوراً کھلتی ہے۔
 // نئی فائل پس منظر میں خود آ جاتی ہے (اگلی بار کھولنے پر نظر آئے گی)۔
 // حاضری کا ڈیٹا (Google Apps Script) کبھی محفوظ نہیں کیا جاتا، وہ ہمیشہ براہِ راست انٹرنیٹ سے آتا ہے۔
-const CACHE = "hazri-v3";
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
+const CACHE = "hazri-v4";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"];
 const CACHEABLE_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
