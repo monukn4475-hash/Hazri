@@ -1658,7 +1658,7 @@
       if (!rows || !rows.length) { box.innerHTML = "<p>کوئی رزلٹ نہیں ملا۔ (نمبر درج ہونے کے بعد ہی رزلٹ بنتا ہے)</p>"; return; }
       let html = "", last = "";
       rows.forEach(r => {
-        if (r.studentId !== last) { html += '<h4 class="ex-st">' + esc(r.name) + " <small>(" + esc(r.studentId) + ")</small></h4>"; last = r.studentId; }
+        if (r.studentId !== last) { html += '<h4 class="ex-st">' + esc(r.name) + " <small>(" + esc(r.sid) + " • " + esc(r.cl) + ")</small></h4>"; last = r.studentId; }
         html += '<div class="ex-res"><div><b>' + esc(r.title) + "</b><br><small>" + fmtD(r.date) +
           (r.semester ? " | " + esc(r.semester) : "") + '</small></div><div class="ex-score"><b>' + r.total + "</b>/" + r.max +
           '<span class="bdg ' + (r.passed ? "ok" : "no") + '">' + (r.passed ? "پاس" : "فیل") + '</span></div>' +
@@ -1777,7 +1777,7 @@
     let h = "<table><thead><tr><th>نام</th><th>ID</th>" + s.heads.map(x => "<th>" + esc(x.n) + "<br>(" + x.max + ")</th>").join("") + "<th>کل</th></tr></thead><tbody>";
     entry.students.forEach((st, k) => {
       const row = (st.marks && st.marks[si]) || [];
-      h += "<tr><td style='text-align:right'>" + esc(st.name) + "</td><td class='ltr'>" + esc(st.id) + "</td>" +
+      h += "<tr><td style='text-align:right'>" + esc(st.name) + "</td><td class='ltr'>" + esc(st.sid) + " <small>" + esc(st.cl) + "</small></td>" +
         s.heads.map((x, j) => '<td><input type="number" inputmode="decimal" step="0.5" min="0" max="' + x.max + '" data-k="' + k + '" data-j="' + j +
           '" value="' + (row[j] === "" || row[j] == null ? "" : row[j]) + '"></td>').join("") +
         '<td><b id="rt' + k + '">' + rowTotal(row) + "</b></td></tr>";
@@ -1901,8 +1901,8 @@
     const all = exStudents || [], sel = mk.students;
     h += '<div class="mk-sec"><b>طلباء: <span id="mkCount">' + (sel ? sel.length : all.length) + "</span> / " + all.length + "</b>" +
       ' <button type="button" class="btn b-outline sm" onclick="mkStuAll(true)">سب</button> <button type="button" class="btn b-outline sm" onclick="mkStuAll(false)">کوئی نہیں</button>' +
-      '<details style="margin-top:6px"><summary>طلباء کی فہرست (نام اور ID)</summary><div class="mk-stu">' +
-      all.map(s => '<label><input type="checkbox" data-sid="' + esc(s.id) + '"' + (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> " + esc(s.name) + " <small class='ltr'>(" + esc(s.id) + ")</small></label>").join("") +
+      '<details style="margin-top:6px"><summary>طلباء کی فہرست (تمام کلاسیں، جسے چاہیں چنیں)</summary><input class="mk-in" placeholder="نام یا ID سے ڈھونڈیں" oninput="mkFilter(this.value)"><div class="mk-stu">' +
+      all.map(s => '<label><input type="checkbox" data-sid="' + esc(s.id) + '"' + (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> " + esc(s.name) + " <small class='ltr'>(" + esc(s.sid) + " • " + esc(s.cl) + ")</small></label>").join("") +
       "</div></details></div>";
 
     h += '<div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="exPinMk" class="pin-input" name="ex_pin_mk" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>' +
@@ -1917,6 +1917,10 @@
     mk.students = c.checked ? cur.concat(c.dataset.sid).filter((v, i, a) => a.indexOf(v) === i) : cur.filter(x => x !== c.dataset.sid);
     document.getElementById("mkCount").textContent = mk.students.length;
   });
+  function mkFilter(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll(".mk-stu label").forEach(l => { l.style.display = !q || l.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none"; });
+  }
   function mkSum(s) { return s.heads.reduce((a, x) => a + (+x.max || 0), 0); }
   function mkSec(i, k, v) { mk.sections[i][k] = v; }
   function mkHead(i, j, k, v) {
