@@ -9,7 +9,7 @@
   <title>مکتب دار الفلاح - QR حاضری سسٹم</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -265,13 +265,7 @@
     .mk-head { display: grid; grid-template-columns: 1fr 70px 34px; gap: 6px; align-items: center; }
     .mk-x { background: #fee2e2; color: #991b1b; border: 0; border-radius: 8px; height: 34px; }
     .mk-stu { max-height: 220px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px; }
-    .mk-stu label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
-    .mk-stu input[type=checkbox] { width: 22px !important; height: 22px; flex: none; margin: 0 !important; padding: 0 !important; }
-    .mk-stu label > span { flex: 1; min-width: 0; line-height: 1.7; }
-    .mk-stu .ps-line { flex-basis: 100%; display: flex; gap: 8px; align-items: center; }
-    .mk-stu .ps-line .ns-in { flex: 1; min-width: 0; width: auto; }
-    .mk-stu .ns-in { flex-basis: 100%; width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; box-sizing: border-box; background: #fff; }
-    .ps-sel { width: auto !important; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: #fff; }
+    .mk-stu label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
     .mk-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
     .mk-row > span { flex: 1; }
     .btn.sm { width: auto; padding: 6px 14px; margin: 0; }
@@ -1664,7 +1658,7 @@
       if (!rows || !rows.length) { box.innerHTML = "<p>کوئی رزلٹ نہیں ملا۔ (نمبر درج ہونے کے بعد ہی رزلٹ بنتا ہے)</p>"; return; }
       let html = "", last = "";
       rows.forEach(r => {
-        if (r.studentId !== last) { html += '<h4 class="ex-st">' + esc(r.name) + " <small>(" + esc(r.sid) + " • " + esc(r.cl) + ")</small></h4>"; last = r.studentId; }
+        if (r.studentId !== last) { html += '<h4 class="ex-st">' + esc(r.name) + " <small>(" + esc(r.studentId) + ")</small></h4>"; last = r.studentId; }
         html += '<div class="ex-res"><div><b>' + esc(r.title) + "</b><br><small>" + fmtD(r.date) +
           (r.semester ? " | " + esc(r.semester) : "") + '</small></div><div class="ex-score"><b>' + r.total + "</b>/" + r.max +
           '<span class="bdg ' + (r.passed ? "ok" : "no") + '">' + (r.passed ? "پاس" : "فیل") + '</span></div>' +
@@ -1780,10 +1774,10 @@
   function renderEntry() {
     if (!entry) return;
     const si = +document.getElementById("exSecSel").value || 0, s = entry.exam.sections[si];
-    let h = "<table><thead><tr><th>نام</th><th>ID</th>" + (entry.exam.type === "ماہانہ" ? "" : "<th>سیٹ</th>") + + s.heads.map(x => "<th>" + esc(x.n) + "<br>(" + x.max + ")</th>").join("") + "<th>کل</th></tr></thead><tbody>";
+    let h = "<table><thead><tr><th>نام</th><th>ID</th>" + s.heads.map(x => "<th>" + esc(x.n) + "<br>(" + x.max + ")</th>").join("") + "<th>کل</th></tr></thead><tbody>";
     entry.students.forEach((st, k) => {
       const row = (st.marks && st.marks[si]) || [];
-      h += "<tr><td style='text-align:right'>" + esc(st.name) + "</td><td class='ltr'>" + esc(st.sid) + " <small>" + esc(st.cl) + "</small></td>" + (entry.exam.type === "ماہانہ" ? "" : "<td>" + esc(st.paperSet || "") + "</td>") +
+      h += "<tr><td style='text-align:right'>" + esc(st.name) + "</td><td class='ltr'>" + esc(st.id) + "</td>" +
         s.heads.map((x, j) => '<td><input type="number" inputmode="decimal" step="0.5" min="0" max="' + x.max + '" data-k="' + k + '" data-j="' + j +
           '" value="' + (row[j] === "" || row[j] == null ? "" : row[j]) + '"></td>').join("") +
         '<td><b id="rt' + k + '">' + rowTotal(row) + "</b></td></tr>";
@@ -1851,7 +1845,7 @@
     busy(b, true);
     Promise.all([api("examGet", b.dataset.id), exEnsureStudents()]).then(r => {
       const e = r[0].exam;
-      mk = { id: e.id, type: e.type, title: e.title, date: e.date, semester: e.semester, className: e.className, paperSets: e.paperSets || {}, syllabi: e.syllabi || {},
+      mk = { id: e.id, type: e.type, title: e.title, date: e.date, semester: e.semester, className: e.className, paperSet: e.paperSet,
         sections: e.sections, groupPass: e.groupPass || {}, students: e.students && e.students.length ? e.students : null };
       mkRender(); busy(b, false);
       document.getElementById("mkForm").scrollIntoView({ behavior: "smooth" });
@@ -1861,7 +1855,7 @@
     document.getElementById("exMakeCard").classList.add("open");
     exEnsureStudents().then(() => {
       const p = mkPreset(type);
-      mk = { id: "", type: type, title: "", date: todayLocal_(), semester: "", className: "", paperSets: {}, syllabi: {}, sections: p.sections, groupPass: p.groupPass, students: null };
+      mk = { id: "", type: type, title: "", date: todayLocal_(), semester: "", className: "", paperSet: "", sections: p.sections, groupPass: p.groupPass, students: null };
       mkRender();
       mkLoadList();
     }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
@@ -1878,12 +1872,13 @@
       ["", "پہلا سمسٹر", "دوسرا سمسٹر"].map(t => '<option value="' + t + '"' + (mk.semester === t ? " selected" : "") + ">" + (t || "— نہیں —") + "</option>").join("") + "</select>";
     h += mkIn("عنوان (خالی ہو تو خود بنے گا)", "mk.title=this.value", mk.title, mkAuto(mk));
     h += mkIn("کلاس", "mk.className=this.value", mk.className, "مثلاً ناظرہ قرآن");
+    if (!isM) h += mkIn("پیپر سیٹ", "mk.paperSet=this.value", mk.paperSet, "مثلاً ج");
 
     mk.sections.forEach((s, i) => {
       h += '<div class="mk-sec"><b>' + (isM ? "عنوانات اور نمبر" : "حصہ " + (i + 1) + " (ممتحن)") + "</b>";
       if (!isM) {
         h += mkIn("ممتحن کا نام", "mkSec(" + i + ",'examiner',this.value)", s.examiner) + mkIn("امتحان", "mkSec(" + i + ",'subject',this.value)", s.subject) +
-          mkIn("وقت", "mkSec(" + i + ",'time',this.value)", s.time) +
+          mkIn("نصاب", "mkSec(" + i + ",'syllabus',this.value)", s.syllabus) + mkIn("وقت", "mkSec(" + i + ",'time',this.value)", s.time) +
           mkIn("پاسنگ گروپ (جن حصوں کا پاسنگ مل کر ہو ان میں ایک ہی نمبر)", "mkSec(" + i + ",'g',this.value);mkRender()", s.g);
       }
       h += '<label class="lab">عنوان اور ان کے نمبر</label>';
@@ -1906,13 +1901,8 @@
     const all = exStudents || [], sel = mk.students;
     h += '<div class="mk-sec"><b>طلباء: <span id="mkCount">' + (sel ? sel.length : all.length) + "</span> / " + all.length + "</b>" +
       ' <button type="button" class="btn b-outline sm" onclick="mkStuAll(true)">سب</button> <button type="button" class="btn b-outline sm" onclick="mkStuAll(false)">کوئی نہیں</button>' +
-      (isM ? "" : '<div style="margin:8px 0">منتخب سب طلباء کا پیپر سیٹ: <select class="ps-sel" onchange="mkPsAll(this.value);this.value=\'\'"><option value="">— چنیں —</option>' + PAPER_SETS.filter(Boolean).map(p => "<option>" + p + "</option>").join("") + "</select><br><small>ہر طالب علم کے آگے الگ الگ بھی چن سکتے ہیں۔</small></div>") +
-      '<details style="margin-top:6px"><summary>طلباء کی فہرست (تمام کلاسیں، جسے چاہیں چنیں)</summary><input class="mk-in" placeholder="نام یا ID سے ڈھونڈیں" oninput="mkFilter(this.value)"><div class="mk-stu">' +
-      all.map(s => '<label data-q="' + esc((s.name + " " + s.sid + " " + s.cl).toLowerCase()) + '"><input type="checkbox" data-sid="' + esc(s.id) + '"' +
-        (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> <span style='flex:1'>" + esc(s.name) + " <small class='ltr'>(" + esc(s.sid) + " • " + esc(s.cl) + ")</small></span>" +
-        (isM ? "" : '<div class="ps-line"><select class="ps-sel" data-ps="' + esc(s.id) + '" title="پیپر سیٹ">' + PAPER_SETS.map(p => '<option value="' + p + '"' + ((mk.paperSets || {})[s.id] === p ? " selected" : "") + ">" + (p || "سیٹ؟") + "</option>").join("") + "</select>" +
-          '<input class="ns-in" data-ns="' + esc(s.id) + '" value="' + esc((mk.syllabi || {})[s.id] || "") + '" placeholder="ناظرہ قرآن کا نصاب (اس طالب علم کا)"></div>') +
-        "</label>").join("") +
+      '<details style="margin-top:6px"><summary>طلباء کی فہرست (نام اور ID)</summary><div class="mk-stu">' +
+      all.map(s => '<label><input type="checkbox" data-sid="' + esc(s.id) + '"' + (!sel || sel.indexOf(s.id) !== -1 ? " checked" : "") + "> " + esc(s.name) + " <small class='ltr'>(" + esc(s.id) + ")</small></label>").join("") +
       "</div></details></div>";
 
     h += '<div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="exPinMk" class="pin-input" name="ex_pin_mk" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>' +
@@ -1922,27 +1912,11 @@
     document.getElementById("mkForm").innerHTML = h;
   }
   document.getElementById("mkForm").addEventListener("change", ev => {
-    const c = ev.target; if (!c.dataset || !mk) return;
-    if (c.dataset.ns !== undefined) { mk.syllabi = mk.syllabi || {}; mk.syllabi[c.dataset.ns] = c.value.trim(); return; }
-    if (c.dataset.ps !== undefined) { mk.paperSets = mk.paperSets || {}; mk.paperSets[c.dataset.ps] = c.value; return; }
-    if (c.dataset.sid === undefined) return;
+    const c = ev.target; if (!c.dataset || c.dataset.sid === undefined || !mk) return;
     const all = (exStudents || []).map(s => s.id), cur = mk.students || all.slice();
     mk.students = c.checked ? cur.concat(c.dataset.sid).filter((v, i, a) => a.indexOf(v) === i) : cur.filter(x => x !== c.dataset.sid);
     document.getElementById("mkCount").textContent = mk.students.length;
   });
-  const PAPER_SETS = ["", "الف", "ب", "ج"];
-  function mkSyl(p, v) { mk.syllabi = mk.syllabi || {}; mk.syllabi[p] = v.trim(); }
-  function mkPsAll(v) {
-    if (!v) return;
-    const ids = mk.students || (exStudents || []).map(s => s.id);
-    mk.paperSets = mk.paperSets || {};
-    ids.forEach(id => { mk.paperSets[id] = v; });
-    document.querySelectorAll(".mk-stu select[data-ps]").forEach(sel => { if (ids.indexOf(sel.dataset.ps) !== -1) sel.value = v; });
-  }
-  function mkFilter(q) {
-    q = q.trim().toLowerCase();
-    document.querySelectorAll(".mk-stu label").forEach(l => { l.style.display = !q || (l.dataset.q || "").indexOf(q) !== -1 ? "" : "none"; });
-  }
   function mkSum(s) { return s.heads.reduce((a, x) => a + (+x.max || 0), 0); }
   function mkSec(i, k, v) { mk.sections[i][k] = v; }
   function mkHead(i, j, k, v) {
@@ -1967,12 +1941,6 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(ex.date || "")) { showMessage("❌ تاریخ چنیں۔", "#f8d7da"); return; }
     ex.title = (ex.title || "").trim() || mkAuto(ex);
     ex.students = ex.students || [];
-    const keep = ex.students.length ? ex.students : (exStudents || []).map(s => s.id), ps = {};
-    keep.forEach(id => { if ((ex.paperSets || {})[id]) ps[id] = ex.paperSets[id]; });
-    ex.paperSets = ps;
-    const sy = {};
-    keep.forEach(id => { if ((ex.syllabi || {})[id]) sy[id] = ex.syllabi[id]; });
-    ex.syllabi = sy;
     if (asNew) ex.id = "";
     showMessage("⏳ محفوظ ہو رہا ہے...", "#fff3cd");
     api("examSave", ex, pinOf("exPinMk")).then(r => {
