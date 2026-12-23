@@ -455,7 +455,7 @@
       <h3 class="card-title t-navy">حاضری درست کریں</h3>
       <div class="field">
         <svg class="ic"><use href="#i-user"/></svg>
-        <input type="text" id="fixId" class="ltr" name="student_id_field" placeholder="ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+        <input type="text" id="fixId" name="student_id_field" placeholder="ID یا طالب علم کا نام لکھیں" autocomplete="off" autocorrect="off" spellcheck="false">
       </div>
       <label class="lab">تاریخ منتخب کریں</label>
       <div class="field">
@@ -502,7 +502,7 @@
       </div>
       <div class="field" id="holStudentWrap" style="display:none">
         <svg class="ic"><use href="#i-user"/></svg>
-        <input type="text" id="holStudent" class="ltr" name="holiday_student_id" placeholder="طالب علم کی ID لکھیں (مثلاً ST001)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+        <input type="text" id="holStudent" name="holiday_student_id" placeholder="طالب علم کا نام یا ID لکھیں" autocomplete="off" autocorrect="off" spellcheck="false">
       </div>
       <div class="two">
         <div><label class="lab">کہاں سے (پہلا دن)</label><div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="holFrom"></div></div>
@@ -750,7 +750,9 @@
   document.getElementById("fixDate").value = todayLocal_();
 
   function fixAttendance() {
-    const id = document.getElementById("fixId").value.trim();
+    const found = resolveStudentInput(document.getElementById("fixId").value);
+    if (found.err) { showMessage("⚠️ " + found.err, "#f8d7da"); return; }
+    const id = found.id;
     const date = document.getElementById("fixDate").value;
     const status = document.getElementById("fixStatus").value;
     const pin = document.getElementById("fixPin").value;
@@ -879,8 +881,12 @@
     if (type === "دیگر چھٹی" && !note) { showMessage("❌ «دیگر چھٹی» میں لکھیں کہ کس چیز کی چھٹی ہے۔", "#f8d7da"); return; }
     if (from > to) { showMessage("❌ «سے» کی تاریخ «تک» سے بعد کی نہیں ہو سکتی۔", "#f8d7da"); return; }
     const personal = type === "طالب علم کی چھٹی";
-    const studentId = document.getElementById("holStudent").value.trim();
-    if (personal && !studentId) { showMessage("❌ طالب علم کی ID لکھیں۔", "#f8d7da"); return; }
+    let studentId = "";
+    if (personal) {
+      const found = resolveStudentInput(document.getElementById("holStudent").value);
+      if (found.err) { showMessage("⚠️ " + found.err, "#f8d7da"); return; }
+      studentId = found.id;
+    }
     const where = personal ? (currentClassLabel() + " | ID " + studentId) : (all ? "دونوں کلاسوں" : currentClassLabel());
     if (!confirm(type + (note ? " - " + note : "") + "\n" + from + " سے " + to + "\n" + where + " کے لیے چھٹی لگانا چاہتے ہیں؟")) return;
     btn.disabled = true;
@@ -1164,6 +1170,26 @@
     document.getElementById("manualId").value = b.dataset.v;
     document.getElementById("manualSug").innerHTML = "";
   });
+  // کسی بھی خانے کے نیچے نام/ID کی فہرست: ٹچ کریں تو خانے میں آ جائے
+  function attachSuggest(id, fillFn) {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const box = document.createElement("div");
+    box.className = "sug";
+    (inp.closest(".field") || inp).insertAdjacentElement("afterend", box);
+    let hits = [];
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim().toLowerCase();
+      hits = (!q || !manualStudents.length) ? [] : manualStudents.filter(s => s.name.toLowerCase().indexOf(q) !== -1 || s.sid.toLowerCase().indexOf(q) !== -1).slice(0, 8);
+      box.innerHTML = hits.map((s, i) => '<button type="button" data-i="' + i + '"><span>' + escapeHtml(s.name) + "</span><small>" + escapeHtml(s.sid) + "</small></button>").join("");
+    });
+    box.addEventListener("click", ev => {
+      const b = ev.target.closest("button[data-i]"); if (!b) return;
+      inp.value = fillFn(hits[+b.dataset.i]);
+      box.innerHTML = "";
+    });
+    inp.addEventListener("blur", () => setTimeout(() => { box.innerHTML = ""; }, 250));
+  }
   function resolveStudentInput(txt) {
     txt = String(txt || "").trim();
     if (!txt) return { err: "براہِ کرم ID یا نام درج کریں۔" };
@@ -1182,6 +1208,9 @@
     return { id: up };   // فہرست میں نہ ملے تو ID سمجھیں، سرور خود جانچ لے گا
   }
   setTimeout(loadManualStudents, 1500);
+  attachSuggest("fixId", s => s.name + " (" + s.sid + ")");
+  attachSuggest("holStudent", s => s.name + " (" + s.sid + ")");
+  attachSuggest("searchStudent", s => s.name);
 
   function submitManual() {
     const inputEl = document.getElementById("manualId");
