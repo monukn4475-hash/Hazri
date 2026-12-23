@@ -329,6 +329,25 @@
     @media (min-width: 1500px) {
       .tab.on { grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); }
     }
+    /* ---- تصویر اور آئی ڈی کارڈ ---- */
+    .ph-box { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0; }
+    .ph-box canvas { width: 150px; height: 187px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f1f5f9; }
+    .ph-ctl { flex: 1; min-width: 190px; }
+    .ph-ctl .btn { margin: 4px 0; }
+    .sw { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #cbd5e1; margin: 2px; padding: 0; cursor: pointer; }
+    .sw.on { border-color: #0f5a38; box-shadow: 0 0 0 2px #fff inset; }
+    .ph-ctl input[type=range] { width: 100%; }
+    .idc-prev { display: flex; justify-content: center; padding: 10px 0; background: #e2e8f0; border-radius: 12px; margin: 8px 0; }
+    .idc { position: relative; width: 54mm; height: 86mm; overflow: hidden; background: #fff center/100% 100% no-repeat; border: 0.2mm solid #94a3b8; border-radius: 2.5mm;
+           font-family: var(--font-app); direction: rtl; flex: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+    .idc-head { position: absolute; left: 0; right: 0; top: 0; height: 15%; color: #fff; text-align: center; font-weight: bold; font-size: 3.7mm; display: flex; align-items: center; justify-content: center; line-height: 1.4; padding: 0 2mm; }
+    .idc-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 4%; }
+    .idc-el { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+    .idc-edit .idc-el { cursor: grab; touch-action: none; outline: 1px dashed rgba(15,90,56,.45); }
+    .idc-edit .idc-el.sel { outline: 2px solid #f59e0b; }
+    .idc-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.5mm; border: 0.4mm solid #0f5a38; box-sizing: border-box; background: #e2e8f0; }
+    .idc-sheet { display: flex; flex-wrap: wrap; gap: 3mm; justify-content: flex-start; }
+    .idc-sheet .idc { break-inside: avoid; }
   </style>
 </head>
 <body>
@@ -581,6 +600,58 @@
 
     <div class="stats" id="statCards"></div>
     <div class="card" id="resultCard" style="display:none"><div id="searchResults" class="table-wrap"></div></div>
+
+    <div class="card" id="prCard">
+      <h3 class="card-title t-teal"><svg class="ic"><use href="#i-user"/></svg>طالب علم کی پرسنل رپورٹ</h3>
+      <div class="field"><svg class="ic"><use href="#i-user"/></svg>
+        <input type="text" id="prQ" placeholder="نام یا ID لکھیں (خالی ہو تو سب)" autocomplete="off" oninput="prRender()"></div>
+      <div id="prList"></div>
+      <button type="button" class="btn b-outline" onclick="prPrint()"><svg class="ic"><use href="#i-report"/></svg>پی ڈی ایف / پرنٹ</button>
+    </div>
+
+    <div class="card" id="prEditCard">
+      <h3 class="card-title t-navy"><svg class="ic"><use href="#i-user"/></svg>طالب علم کی معلومات درست کریں</h3>
+      <div class="field"><svg class="ic"><use href="#i-user"/></svg>
+        <input type="text" id="prEditQ" placeholder="طالب علم کا نام یا ID لکھیں" autocomplete="off" onkeydown="if(event.key==='Enter') prEditOpen()"></div>
+      <button type="button" class="btn" onclick="prEditOpen()"><svg class="ic"><use href="#i-search"/></svg>کھولیں</button>
+      <div id="prEditForm"></div>
+    </div>
+
+    <div class="card" id="idCard">
+      <h3 class="card-title t-teal"><svg class="ic"><use href="#i-user"/></svg>آئی ڈی کارڈ</h3>
+      <label class="lab">طالب علم (خالی ہو تو نمونہ دکھے گا)</label>
+      <div class="field"><svg class="ic"><use href="#i-user"/></svg>
+        <input type="text" id="idcQ" placeholder="نام یا ID لکھیں" autocomplete="off" onchange="idcRender()" onkeydown="if(event.key==='Enter') idcRender()"></div>
+      <div class="idc-prev idc-edit" id="idcPreview"></div>
+      <small>کارڈ پر فوٹو، نام وغیرہ کو انگلی سے پکڑ کر جہاں چاہیں رکھیں۔</small>
+      <div class="mk-sec">
+        <b>چنا ہوا حصہ</b>
+        <select class="mk-in" id="idcSelEl" onchange="idcSelect(this.value)"></select>
+        <label class="lab" id="idcSizeLab">سائز</label>
+        <input type="range" id="idcSize" min="1.5" max="8" step="0.1" oninput="idcSet('s',+this.value)" style="width:100%">
+        <label class="lab">رنگ</label>
+        <input type="color" id="idcColor" class="mk-in" style="height:38px" oninput="idcSet('c',this.value)">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="idcOn" style="width:20px;height:20px" onchange="idcSet('on',this.checked)"> کارڈ پر دکھائیں</label>
+      </div>
+      <div class="mk-sec">
+        <b>ڈیزائن</b>
+        <label class="lab">سامنے کی ڈیزائن (تصویر اپلوڈ کریں)</label>
+        <input type="file" accept="image/*" class="mk-in" onchange="idcUpload('bg', this)">
+        <label class="lab">پیچھے کی ڈیزائن (تصویر اپلوڈ کریں)</label>
+        <input type="file" accept="image/*" class="mk-in" onchange="idcUpload('bgBack', this)">
+        <button type="button" class="btn b-outline sm" onclick="idcResetDesign()">ڈیفالٹ ڈیزائن پر واپس</button>
+        <label class="lab">ڈیفالٹ ڈیزائن کا رنگ</label>
+        <input type="color" id="idcHead" class="mk-in" style="height:38px" oninput="idcSetTop('head',this.value)">
+        <label class="lab">کارڈ کے پیچھے کی عبارت</label>
+        <textarea id="idcBackText" class="mk-in" rows="3" onchange="idcSetTop('backText',this.value)"></textarea>
+        <small>ڈیزائن اسی موبائل/کمپیوٹر میں محفوظ رہتی ہے۔</small>
+      </div>
+      <label class="lab">کن کا کارڈ بنانا ہے</label>
+      <select class="mk-in" id="idcScope"><option value="one">اوپر چنا ہوا طالب علم</option><option value="all">پوری کلاس</option><option value="photo">پوری کلاس (صرف جن کی تصویر لگی ہے)</option></select>
+      <label class="lab">کون سا حصہ</label>
+      <select class="mk-in" id="idcMode"><option value="front">صرف سامنے کا حصہ</option><option value="back">صرف پیچھے کا حصہ</option><option value="pair">سامنے اور پیچھے ساتھ ساتھ</option></select>
+      <button type="button" class="btn" onclick="idcPrint()"><svg class="ic"><use href="#i-report"/></svg>کارڈ پرنٹ / پی ڈی ایف</button>
+    </div>
   </section>
 
   <!-- ======== امتحان ======== -->
@@ -949,6 +1020,7 @@
     document.getElementById("searchResults").innerHTML = "";
     document.getElementById("manualId").value = "";
     manualStudents = []; document.getElementById("manualSug").innerHTML = ""; loadManualStudents();
+    profiles = null; photos = null; prEditing = null; document.getElementById("prList").innerHTML = ""; document.getElementById("prEditForm").innerHTML = "";
     document.getElementById("fixId").value = "";
     scanOverride = ""; overridePin = ""; setOverrideUI();
     document.getElementById("holList").innerHTML = "";
@@ -1150,6 +1222,7 @@
 
   // دستی حاضری: ID یا نام (فہرست سے چنیں یا خود لکھیں)
   let manualStudents = [];
+  let profiles = null, prEditing = null, photos = null;
   function loadManualStudents() {
     const cls = currentClass;
     api("studentsList").then(l => {
@@ -1706,8 +1779,9 @@
 
   // =================== کھلنے والے کارڈ (ترتیبات، حاضری، امتحان) ===================
   const accHooks = {};
-  function initAcc(root, openFirst) {
+  function initAcc(root, openFirst, only) {
     root.querySelectorAll(":scope > .card").forEach((card, i) => {
+      if (only && only.indexOf(card.id) === -1) return;
       const h = card.querySelector(":scope > .card-title");
       if (!h || card.classList.contains("acc")) return;
       const body = document.createElement("div");
@@ -1725,6 +1799,7 @@
   initAcc(document.getElementById("tab-settings"), false);
   initAcc(document.getElementById("tab-attend"), true);
   initAcc(document.getElementById("tab-exam"), false);
+  initAcc(document.getElementById("tab-report"), false, ["prCard", "prEditCard", "idCard"]);
 
   // =================== امتحان ===================
   const EXAM_PLACE = "چھایا نگر، امراوتی";
@@ -2101,6 +2176,337 @@
     }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
   }
 
+
+  // =================== طالب علم کی پرسنل رپورٹ اور معلومات درست کرنا ===================
+  function ageText(dob) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob || "")) return "";
+    const b = dob.split("-").map(Number), n = new Date();
+    let y = n.getFullYear() - b[0], m = n.getMonth() + 1 - b[1];
+    if (n.getDate() < b[2]) m--;
+    if (m < 0) { y--; m += 12; }
+    if (y < 0) return "";
+    return y + " سال" + (m ? " " + m + " ماہ" : "");
+  }
+  function prLoad(cb) {
+    if (profiles) { if (cb) cb(); return; }
+    document.getElementById("prList").innerHTML = "<p>⏳ لوڈ ہو رہا ہے...</p>";
+    api("studentProfiles").then(l => { profiles = l || []; prRender(); if (cb) cb(); })
+      .catch(err => { document.getElementById("prList").innerHTML = "<p style='color:#dc2626'>❌ " + esc(err.message) + "</p>"; });
+  }
+  accHooks.prCard = function () { prLoad(); };
+  accHooks.prEditCard = function () { prLoad(); };
+  function prFilter() {
+    const q = document.getElementById("prQ").value.trim().toLowerCase();
+    return (profiles || []).filter(p => !q || p.name.toLowerCase().indexOf(q) !== -1 || p.id.toLowerCase().indexOf(q) !== -1);
+  }
+  const dash = v => v ? esc(v) : "—";
+  function prRender() {
+    if (!profiles) return;
+    const l = prFilter(), box = document.getElementById("prList");
+    if (!l.length) { box.innerHTML = "<p>کوئی طالب علم نہیں ملا۔</p>"; return; }
+    const shown = l.slice(0, 60);
+    box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>نام</th><th>والد کا نام</th><th>ID</th><th>پتہ</th><th>موبائل</th><th>تاریخ پیدائش</th><th>عمر</th></tr></thead><tbody>' +
+      shown.map(p => "<tr><td>" + esc(p.name) + "</td><td>" + dash(p.father) + "</td><td>" + esc(p.id) + "</td><td>" + dash(p.address || p.area) +
+        "</td><td style='direction:ltr'>" + dash(p.mobile) + "</td><td>" + (p.dob ? fmtD(p.dob) : "—") + "</td><td>" + (ageText(p.dob) || "—") + "</td></tr>").join("") +
+      "</tbody></table></div>" + (l.length > shown.length ? "<p><small>پہلے " + shown.length + " دکھائے گئے ہیں، نام سے تلاش کر کے کم کریں۔</small></p>" : "");
+  }
+  function prPrint() {
+    prLoad(() => {
+      const l = prFilter();
+      if (!l.length) { showMessage("⚠️ پرنٹ کے لیے کوئی طالب علم نہیں ہے۔", "#f8d7da"); return; }
+      let h = "<h2>طالب علم کی پرسنل رپورٹ</h2><h1>" + esc(prefs.brandName) + ' <small style="font-size:14px">' + esc(currentClassLabel()) + "</small></h1>";
+      if (l.length === 1) {
+        const p = l[0];
+        const rows = [["نام", p.name], ["والد کا نام", p.father], ["ID", p.id], ["پتہ", p.address || p.area], ["موبائل نمبر", p.mobile],
+          ["تاریخ پیدائش", p.dob ? fmtD(p.dob) : ""], ["عمر", ageText(p.dob)]];
+        h += '<table style="margin-top:14px;font-size:16px">' + rows.map(r => '<tr><td style="width:34%;background:#eee;font-weight:bold">' + r[0] + "</td><td style='text-align:right'>" + (r[1] ? esc(r[1]) : "&nbsp;") + "</td></tr>").join("") + "</table>";
+      } else {
+        h += '<table style="margin-top:10px"><tr><th>#</th><th>نام</th><th>والد کا نام</th><th>ID</th><th>پتہ</th><th>موبائل</th><th>تاریخ پیدائش</th><th>عمر</th></tr>' +
+          l.map((p, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(p.name) + "</td><td>" + (esc(p.father) || "&nbsp;") + "</td><td>" + esc(p.id) + "</td><td>" + (esc(p.address || p.area) || "&nbsp;") +
+            "</td><td>" + (esc(p.mobile) || "&nbsp;") + "</td><td>" + (p.dob ? fmtD(p.dob) : "&nbsp;") + "</td><td>" + (ageText(p.dob) || "&nbsp;") + "</td></tr>").join("") + "</table>";
+      }
+      document.getElementById("printArea").innerHTML = h;
+      document.body.classList.add("printing");
+      setTimeout(() => window.print(), 350);
+    });
+  }
+
+  function prEditOpen() {
+    prLoad(() => {
+      const f = resolveStudentInput(document.getElementById("prEditQ").value);
+      if (f.err) { showMessage("⚠️ " + f.err, "#f8d7da"); return; }
+      const p = profiles.filter(x => x.id.toUpperCase() === String(f.id).toUpperCase())[0];
+      if (!p) { showMessage("❌ یہ طالب علم اس کلاس میں نہیں ملا۔", "#f8d7da"); return; }
+      prEditing = p;
+      const inp = (id, label, val, extra) => '<label class="lab">' + label + '</label><input class="mk-in" id="' + id + '" value="' + esc(val || "") + '" ' + (extra || "") + ">";
+      document.getElementById("prEditForm").innerHTML = '<div class="divider"><i></i><b>❖</b><i></i></div>' +
+        inp("prfName", "طالب علم کا نام", p.name, 'maxlength="60"') +
+        inp("prfId", "ID (تبدیل نہیں ہوتی)", p.id, "readonly style=\"background:#f1f5f9;direction:ltr\"") +
+        inp("prfFather", "والد کا نام", p.father, 'maxlength="60"') +
+        inp("prfAddr", "پتہ", p.address, 'maxlength="150"') +
+        inp("prfDob", "تاریخ پیدائش", p.dob, 'type="date" onchange="prfAge()"') +
+        inp("prfAge", "عمر (تاریخ پیدائش سے خود بنتی ہے)", ageText(p.dob), "readonly style=\"background:#f1f5f9\"") +
+        inp("prfMobile", "موبائل نمبر", p.mobile, 'type="tel" inputmode="tel" maxlength="16" style="direction:ltr"') +
+        phBlock() +
+        '<div class="field" style="margin-top:8px"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="prfPin" class="pin-input" name="pr_pin" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>' +
+        '<button type="button" class="btn b-navy" onclick="prEditSave()"><svg class="ic"><use href="#i-check"/></svg>معلومات محفوظ کریں</button>';
+      phSrc = null; phCut = null; loadPhotos(phPreviewSaved);
+    });
+  }
+  function prfAge() { document.getElementById("prfAge").value = ageText(document.getElementById("prfDob").value); }
+  function prEditSave() {
+    if (!prEditing) return;
+    const v = id => document.getElementById(id).value.trim();
+    const d = { name: v("prfName"), father: v("prfFather"), address: v("prfAddr"), dob: v("prfDob"), mobile: v("prfMobile") };
+    showMessage("⏳ محفوظ ہو رہا ہے...", "#fff3cd");
+    api("studentProfileSave", prEditing.id, d, document.getElementById("prfPin").value).then(r => {
+      showMessage(r.message, r.success ? "#d4edda" : "#f8d7da");
+      if (r.success) { Object.assign(prEditing, d); prRender(); loadManualStudents(); }
+    }).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+  attachSuggest("prEditQ", s => s.name + " (" + s.sid + ")");
+
+  // =================== تصویر: فوٹو، پس منظر ہٹانا، رنگ ===================
+  function loadPhotos(cb) {
+    if (photos) { if (cb) cb(); return; }
+    api("studentPhotos").then(m => { photos = m || {}; if (cb) cb(); }).catch(() => { photos = {}; if (cb) cb(); });
+  }
+  const phScripts = {};
+  function loadScript(src) {
+    if (!phScripts[src]) phScripts[src] = new Promise((res, rej) => {
+      const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("لائبریری لوڈ نہیں ہوئی"));
+      document.head.appendChild(s);
+    });
+    return phScripts[src];
+  }
+  const SEG_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/";
+  let seg = null, phSrc = null, phCut = null, phColor = "#ffffff";
+  const PH_W = 240, PH_H = 300;
+  function phStatus(t, bad) { const e = document.getElementById("phStatus"); if (e) { e.textContent = t || ""; e.style.color = bad ? "#dc2626" : "#475569"; } }
+
+  async function phFile(file) {
+    if (!file) return;
+    phStatus("⏳ تصویر لوڈ ہو رہی ہے...");
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) {
+      bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+    }
+    const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, 720 / Math.max(w0, h0));
+    phSrc = document.createElement("canvas"); phSrc.width = Math.round(w0 * k); phSrc.height = Math.round(h0 * k);
+    phSrc.getContext("2d").drawImage(bmp, 0, 0, phSrc.width, phSrc.height);
+    phCut = null;
+    document.getElementById("phZoom").value = 1; document.getElementById("phX").value = 0; document.getElementById("phY").value = 0;
+    if (document.getElementById("phRemove").checked) await phRemoveBg();
+    phStatus(phCut ? "✅ پس منظر ہٹ گیا۔ رنگ چنیں، زوم/جگہ ٹھیک کریں، پھر «تصویر محفوظ کریں» دبائیں۔" : (document.getElementById("phRemove").checked ? document.getElementById("phStatus").textContent : "زوم/جگہ ٹھیک کریں، پھر «تصویر محفوظ کریں» دبائیں۔"));
+    phDraw();
+  }
+
+  async function phRemoveBg() {
+    if (!phSrc) return;
+    phStatus("⏳ پس منظر ہٹایا جا رہا ہے (پہلی بار 10-30 سیکنڈ لگ سکتے ہیں، نیٹ ضروری ہے)...");
+    try {
+      await loadScript(SEG_BASE + "selfie_segmentation.js");
+      if (!seg) { seg = new window.SelfieSegmentation({ locateFile: f => SEG_BASE + f }); seg.setOptions({ modelSelection: 0 }); }
+      phCut = await new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error("وقت ختم")), 60000);
+        seg.onResults(r => {
+          clearTimeout(t);
+          const c = document.createElement("canvas"); c.width = phSrc.width; c.height = phSrc.height;
+          const x = c.getContext("2d");
+          try { x.filter = "blur(1.2px)"; } catch (e) {}
+          x.drawImage(r.segmentationMask, 0, 0, c.width, c.height);
+          x.filter = "none";
+          x.globalCompositeOperation = "source-in";
+          x.drawImage(phSrc, 0, 0, c.width, c.height);
+          resolve(c);
+        });
+        seg.send({ image: phSrc }).catch(reject);
+      });
+    } catch (e) {
+      phCut = null;
+      phStatus("❌ پس منظر نہیں ہٹ سکا (نیٹ چیک کریں)۔ اصل تصویر ہی استعمال ہوگی۔ " + (e && e.message ? e.message : ""), true);
+    }
+  }
+
+  function phDraw() {
+    const cv = document.getElementById("phCanvas"); if (!cv) return;
+    const x = cv.getContext("2d");
+    x.clearRect(0, 0, PH_W, PH_H);
+    x.fillStyle = phColor; x.fillRect(0, 0, PH_W, PH_H);
+    const img = phCut || phSrc;
+    if (!img) return;
+    const z = +document.getElementById("phZoom").value, sx = +document.getElementById("phX").value, sy = +document.getElementById("phY").value;
+    const s = Math.max(PH_W / img.width, PH_H / img.height) * z, dw = img.width * s, dh = img.height * s;
+    x.drawImage(img, (PH_W - dw) / 2 + sx, (PH_H - dh) / 2 + sy, dw, dh);
+  }
+  function phSetColor(c) {
+    phColor = c;
+    document.querySelectorAll(".sw").forEach(b => b.classList.toggle("on", b.dataset.c === c));
+    const ci = document.getElementById("phColor"); if (ci && /^#[0-9a-f]{6}$/i.test(c)) ci.value = c;
+    phDraw();
+  }
+  async function phToggleRemove(on) {
+    if (!phSrc) return;
+    if (on && !phCut) { await phRemoveBg(); }
+    if (!on) phCut = null;
+    phDraw();
+  }
+  function phSave() {
+    if (!prEditing) return;
+    if (!phSrc && !(photos && photos[prEditing.id.toUpperCase()])) { phStatus("⚠️ پہلے تصویر چنیں۔", true); return; }
+    if (!phSrc) { phStatus("ℹ️ تصویر پہلے سے محفوظ ہے۔"); return; }
+    const cv = document.getElementById("phCanvas"); let q = 0.88, url = cv.toDataURL("image/jpeg", q);
+    while (url.length > 46000 && q > 0.3) { q -= 0.08; url = cv.toDataURL("image/jpeg", q); }
+    if (url.length > 46000) { phStatus("❌ تصویر بہت بڑی ہے، زوم کم کریں۔", true); return; }
+    phStatus("⏳ تصویر محفوظ ہو رہی ہے...");
+    api("studentPhotoSave", prEditing.id, url, document.getElementById("prfPin").value).then(r => {
+      phStatus(r.message, !r.success);
+      if (r.success) { photos = photos || {}; photos[prEditing.id.toUpperCase()] = url; idcRender(); }
+    }).catch(err => phStatus("❌ " + err.message, true));
+  }
+  function phDelete() {
+    if (!prEditing || !confirm("اس طالب علم کی تصویر ہٹا دیں؟")) return;
+    api("studentPhotoSave", prEditing.id, "", document.getElementById("prfPin").value).then(r => {
+      phStatus(r.message, !r.success);
+      if (r.success && photos) { delete photos[prEditing.id.toUpperCase()]; phSrc = null; phCut = null; phPreviewSaved(); idcRender(); }
+    }).catch(err => phStatus("❌ " + err.message, true));
+  }
+  function phPreviewSaved() {
+    const cv = document.getElementById("phCanvas"); if (!cv) return;
+    const url = photos && prEditing ? photos[prEditing.id.toUpperCase()] : "";
+    const x = cv.getContext("2d"); x.fillStyle = "#f1f5f9"; x.fillRect(0, 0, PH_W, PH_H);
+    if (url) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, PH_W, PH_H); im.src = url; }
+  }
+  function phBlock() {
+    return '<label class="lab">تصویر</label><div class="ph-box"><canvas id="phCanvas" width="' + PH_W + '" height="' + PH_H + '"></canvas><div class="ph-ctl">' +
+      '<label class="btn b-outline" for="phCam" style="display:flex;justify-content:center">📷 کیمرے سے</label><input type="file" id="phCam" accept="image/*" capture="user" hidden onchange="phFile(this.files[0]);this.value=\'\'">' +
+      '<label class="btn b-outline" for="phGal" style="display:flex;justify-content:center">🖼 گیلری سے</label><input type="file" id="phGal" accept="image/*" hidden onchange="phFile(this.files[0]);this.value=\'\'">' +
+      '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="phRemove" checked style="width:20px;height:20px" onchange="phToggleRemove(this.checked)"> پس منظر ہٹائیں</label>' +
+      '<div style="margin:6px 0">پیچھے کا رنگ:<br>' + ["#ffffff", "#2563eb", "#dc2626", "#16a34a", "#94a3b8", "#fde68a"].map(c => '<button type="button" class="sw' + (c === phColor ? " on" : "") + '" data-c="' + c + '" style="background:' + c + '" onclick="phSetColor(\'' + c + '\')"></button>').join("") +
+      ' <input type="color" id="phColor" value="' + phColor + '" oninput="phSetColor(this.value)" style="width:34px;height:30px;vertical-align:middle"></div>' +
+      '<small>زوم</small><input type="range" id="phZoom" min="1" max="3" step="0.05" value="1" oninput="phDraw()">' +
+      '<small>دائیں بائیں</small><input type="range" id="phX" min="-120" max="120" step="1" value="0" oninput="phDraw()">' +
+      '<small>اوپر نیچے</small><input type="range" id="phY" min="-120" max="120" step="1" value="0" oninput="phDraw()">' +
+      '<button type="button" class="btn b-navy" onclick="phSave()">تصویر محفوظ کریں</button>' +
+      '<button type="button" class="btn b-outline" onclick="phDelete()">تصویر ہٹائیں</button>' +
+      '<div id="phStatus" style="font-size:14px;margin-top:4px"></div></div></div>';
+  }
+
+  // =================== آئی ڈی کارڈ ===================
+  const IDC_KEY = "hazri_card_v1";
+  const IDC_EL = [["photo", "فوٹو"], ["name", "نام"], ["father", "والد کا نام"], ["id", "ID"], ["cls", "کلاس"], ["mobile", "موبائل"], ["addr", "پتہ"]];
+  function idcDefault() {
+    return { bg: "", bgBack: "", head: "#0f5a38", backText: "اگر یہ کارڈ ملے تو براہِ کرم مکتب سے رابطہ کریں۔",
+      pos: { photo: { x: 50, y: 36, s: 46, c: "#0f5a38", on: 1 }, name: { x: 50, y: 60, s: 4.4, c: "#0f5a38", on: 1 }, father: { x: 50, y: 65.5, s: 3, c: "#222222", on: 1 },
+        id: { x: 50, y: 70, s: 3.2, c: "#222222", on: 1 }, cls: { x: 50, y: 74.5, s: 3, c: "#222222", on: 1 }, mobile: { x: 50, y: 79, s: 3, c: "#222222", on: 1 }, addr: { x: 50, y: 84, s: 2.4, c: "#444444", on: 0 } } };
+  }
+  let idc = (() => { try { const j = JSON.parse(localStorage.getItem(IDC_KEY) || "null"); if (j && j.pos) { const d = idcDefault(); return Object.assign(d, j, { pos: Object.assign(d.pos, j.pos) }); } } catch (e) {} return idcDefault(); })();
+  let idcSel = "photo";
+  function idcPersist() { try { localStorage.setItem(IDC_KEY, JSON.stringify(idc)); } catch (e) { showMessage("⚠️ ڈیزائن محفوظ نہیں ہو سکی (جگہ کم ہے)۔ چھوٹی تصویر اپلوڈ کریں۔", "#f8d7da"); } }
+  function idcPerson(p) {
+    const ph = photos && p ? photos[p.id.toUpperCase()] : "";
+    return p ? { name: p.name, father: p.father ? "ولد: " + p.father : "", id: "ID: " + p.id, cls: currentClassLabel(), mobile: p.mobile, addr: p.address || p.area, photo: ph }
+             : { name: "طالب علم کا نام", father: "ولد: والد کا نام", id: "ID: MKT-001", cls: currentClassLabel(), mobile: "9876543210", addr: "پتہ", photo: "" };
+  }
+  function idcFront(p, edit) {
+    const v = idcPerson(p), o = idc.pos;
+    let h = '<div class="idc" style="' + (idc.bg ? "background-image:url(" + idc.bg + ")" : "") + '">';
+    if (!idc.bg) h += '<div class="idc-head" style="background:' + idc.head + '">' + esc(prefs.brandName) + '</div><div class="idc-foot" style="background:' + idc.head + '"></div>';
+    IDC_EL.forEach(e => {
+      const k = e[0], q = o[k];
+      if (!q.on || (k !== "photo" && !v[k])) return;
+      const st = "left:" + q.x + "%;top:" + q.y + "%;";
+      const cls = "idc-el" + (edit && idcSel === k ? " sel" : "");
+      h += k === "photo"
+        ? '<div class="' + cls + '" data-k="photo" style="' + st + "width:" + q.s + '%">' + (v.photo ? '<img class="idc-photo" src="' + v.photo + '" style="border-color:' + q.c + '">' : '<div class="idc-photo" style="border-color:' + q.c + '"></div>') + "</div>"
+        : '<div class="' + cls + '" data-k="' + k + '" style="' + st + "font-size:" + q.s + "mm;color:" + q.c + (k === "name" ? ";font-weight:bold" : "") + '">' + esc(v[k]) + "</div>";
+    });
+    return h + "</div>";
+  }
+  function idcBack() {
+    let h = '<div class="idc" style="' + (idc.bgBack ? "background-image:url(" + idc.bgBack + ")" : "") + '">';
+    if (!idc.bgBack) h += '<div class="idc-head" style="background:' + idc.head + '">' + esc(prefs.brandName) + '</div><div class="idc-foot" style="background:' + idc.head + '"></div>' +
+      '<div class="idc-el" style="left:50%;top:50%;white-space:normal;width:84%;font-size:3.2mm;color:#222">' + esc(idc.backText).replace(/\n/g, "<br>") + "</div>";
+    return h + "</div>";
+  }
+  function idcCurrent() {
+    const txt = document.getElementById("idcQ").value.trim(); if (!txt || !profiles) return null;
+    const f = resolveStudentInput(txt);
+    return f.err ? null : (profiles.filter(x => x.id.toUpperCase() === String(f.id).toUpperCase())[0] || null);
+  }
+  function idcRender() {
+    const box = document.getElementById("idcPreview"); if (!box) return;
+    box.innerHTML = idcFront(idcCurrent(), true);
+    const sel = document.getElementById("idcSelEl");
+    if (!sel.options.length) sel.innerHTML = IDC_EL.map(e => '<option value="' + e[0] + '">' + e[1] + "</option>").join("");
+    document.getElementById("idcHead").value = idc.head; document.getElementById("idcBackText").value = idc.backText;
+    idcSyncCtl();
+  }
+  function idcSyncCtl() {
+    const q = idc.pos[idcSel], photo = idcSel === "photo";
+    document.getElementById("idcSelEl").value = idcSel;
+    const r = document.getElementById("idcSize");
+    r.min = photo ? 20 : 1.5; r.max = photo ? 90 : 8; r.step = photo ? 1 : 0.1; r.value = q.s;
+    document.getElementById("idcSizeLab").textContent = photo ? "فوٹو کی چوڑائی" : "لکھائی کا سائز";
+    document.getElementById("idcColor").value = q.c; document.getElementById("idcOn").checked = !!q.on;
+  }
+  function idcSelect(k) { idcSel = k; idcRender(); }
+  function idcSet(prop, val) { idc.pos[idcSel][prop] = val; idcPersist(); idcRender(); }
+  function idcSetTop(prop, val) { idc[prop] = val; idcPersist(); idcRender(); }
+  function idcResetDesign() { const keep = idc.pos; idc = idcDefault(); idc.pos = keep; idcPersist(); idcRender(); }
+  function idcUpload(which, input) {
+    const f = input.files[0]; if (!f) return;
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = 648; c.height = 1032;
+      c.getContext("2d").drawImage(im, 0, 0, 648, 1032);
+      idc[which] = c.toDataURL("image/jpeg", 0.82); idcPersist(); idcRender(); input.value = "";
+    };
+    im.onerror = () => showMessage("❌ تصویر کھل نہیں سکی۔", "#f8d7da");
+    im.src = URL.createObjectURL(f);
+  }
+  (function () {
+    const box = document.getElementById("idcPreview"); let drag = null;
+    box.addEventListener("pointerdown", ev => {
+      const el = ev.target.closest(".idc-el[data-k]"); if (!el) return;
+      ev.preventDefault();
+      idcSel = el.dataset.k; box.querySelectorAll(".idc-el").forEach(n => n.classList.toggle("sel", n === el)); idcSyncCtl();
+      drag = { el: el, r: box.querySelector(".idc").getBoundingClientRect() };
+      try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    box.addEventListener("pointermove", ev => {
+      if (!drag) return;
+      const cl = (v) => Math.max(0, Math.min(100, v));
+      const x = cl((ev.clientX - drag.r.left) / drag.r.width * 100), y = cl((ev.clientY - drag.r.top) / drag.r.height * 100);
+      const q = idc.pos[drag.el.dataset.k]; q.x = +x.toFixed(1); q.y = +y.toFixed(1);
+      drag.el.style.left = q.x + "%"; drag.el.style.top = q.y + "%";
+    });
+    const end = () => { if (drag) { drag = null; idcPersist(); } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  })();
+  accHooks.idCard = function () { prLoad(() => loadPhotos(() => { idcRender(); })); };
+  attachSuggest("idcQ", s => s.name + " (" + s.sid + ")");
+  document.getElementById("idcQ").addEventListener("blur", () => setTimeout(idcRender, 300));
+
+  function idcPrint() {
+    prLoad(() => loadPhotos(() => {
+      const scope = document.getElementById("idcScope").value, mode = document.getElementById("idcMode").value;
+      let list;
+      if (scope === "one") { const p = idcCurrent(); if (!p) { showMessage("⚠️ پہلے اوپر طالب علم چنیں۔", "#f8d7da"); return; } list = [p]; }
+      else { list = profiles.slice(); if (scope === "photo") list = list.filter(p => photos && photos[p.id.toUpperCase()]); }
+      if (!list.length) { showMessage("⚠️ کوئی طالب علم نہیں ملا۔", "#f8d7da"); return; }
+      let h = '<div class="idc-sheet">';
+      list.forEach(p => {
+        if (mode === "front") h += idcFront(p, false);
+        else if (mode === "back") h += idcBack();
+        else h += '<div style="display:flex;gap:2mm">' + idcFront(p, false) + idcBack() + "</div>";
+      });
+      document.getElementById("printArea").innerHTML = h + "</div>";
+      document.body.classList.add("printing");
+      setTimeout(() => window.print(), 400);
+    }));
+  }
 </script>
 </body>
 </html>
