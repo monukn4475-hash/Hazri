@@ -259,7 +259,7 @@
     .ex-tbl table { min-width: 100%; border-collapse: collapse; }
     .ex-tbl th, .ex-tbl td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; white-space: nowrap; }
     .ex-tbl th:first-child, .ex-tbl td:first-child { position: sticky; right: 0; background: #f1f5f9; z-index: 1; min-width: 90px; white-space: normal; }
-    .ex-tbl input[type=number] { width: 64px !important; padding: 6px 2px !important; height: auto !important; margin: 0 !important; border-radius: 8px !important; }
+    .ex-tbl input[type=number] { text-align: center !important; direction: ltr !important; width: 64px !important; padding: 6px 2px !important; height: auto !important; margin: 0 !important; border-radius: 8px !important; }
     .ex-tbl input[type=number].zz { width: 62px; text-align: center; padding: 6px 2px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 16px; }
     .ex-tbl input.bad { border-color: #dc2626; background: #fee2e2; }
     .mk-sec { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px; margin: 10px 0; background: #f8fafc; }
@@ -280,6 +280,8 @@
                   background: #f8fafc; font: inherit; font-size: 17px; text-align: right; cursor: pointer; color: inherit; }
     .sug button:active, .sug button:hover { background: #e3f1e9; }
     .sug small { color: #64748b; direction: ltr; }
+    .tp { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+    .tp select { flex: 1; padding: 9px 6px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; background: #fff; }
     .mk-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
     .mk-row > span { flex: 1; }
     .btn.sm { width: auto; padding: 6px 14px; margin: 0; }
@@ -294,7 +296,7 @@
     #printArea h2 { text-align: center; font-size: 20px; margin: 0 0 6px; line-height: 1.6; }
     #printArea h3 { text-align: center; font-size: 16px; margin: 8px 0 2px; text-decoration: underline; }
     #printArea table { border-collapse: collapse; width: 100%; }
-    #printArea td, #printArea th { border: 1px solid #000; padding: 1px 5px; text-align: center; }
+    #printArea td, #printArea th { border: 1px solid #000; padding: 1px 5px; text-align: center; vertical-align: middle; }
     #printArea .pr-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; border-bottom: 2px solid #000; margin: 6px 0 8px; padding-bottom: 2px; font-weight: bold; }
     #printArea .pr-line { margin-top: 6px; font-weight: bold; }
     #printArea .pr-grp { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
@@ -756,8 +758,9 @@
       <button type="button" class="btn b-outline" style="margin-top:8px" onclick="checkConnection()"><svg class="ic"><use href="#i-wifi"/></svg>سرور سے رابطہ چیک کریں</button>
     </div>
     <div class="card">
-      <h3 class="card-title t-teal">کلاسیں اور اوقات</h3>
+      <h3 class="card-title t-teal">مکتب کے اوقات</h3>
       <div id="classInfo"></div>
+      <div id="timesForm"></div>
     </div>
     <div class="card">
       <h3 class="card-title t-navy">معلومات</h3>
@@ -2507,6 +2510,63 @@
       setTimeout(() => window.print(), 400);
     }));
   }
+
+  // =================== مکتب کے اوقات بدلنا ===================
+  let timesData = [];
+  const hm12 = m => ((Math.floor(m / 60) + 11) % 12 + 1) + ":" + String(m % 60).padStart(2, "0");
+  const hm24 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const toMin = s => { const p = String(s || "").split(":"); return p.length === 2 ? (+p[0]) * 60 + (+p[1]) : NaN; };
+  function tpHTML(id, m) {
+    const h12 = (Math.floor(m / 60) + 11) % 12 + 1, mi = m % 60, pm = m >= 720;
+    let hs = "", ms = "";
+    for (let i = 1; i <= 12; i++) hs += '<option value="' + i + '"' + (i === h12 ? " selected" : "") + ">" + i + "</option>";
+    for (let i = 0; i < 60; i++) ms += '<option value="' + i + '"' + (i === mi ? " selected" : "") + ">" + String(i).padStart(2, "0") + "</option>";
+    return '<div class="tp" dir="ltr"><select id="' + id + '_h">' + hs + '</select><b>:</b><select id="' + id + '_m">' + ms + '</select>' +
+      '<select id="' + id + '_p"><option value="0"' + (pm ? "" : " selected") + '>AM</option><option value="1"' + (pm ? " selected" : "") + ">PM</option></select></div>";
+  }
+  function tpMin(id) {
+    const g = k => +document.getElementById(id + "_" + k).value;
+    return ((g("h") % 12) + (g("p") ? 12 : 0)) * 60 + g("m");
+  }
+  function applyTimes(list, fromCache) {
+    if (!Array.isArray(list)) return;
+    timesData = list;
+    list.forEach(t => {
+      const c = CLASS_LIST.find(x => x.key === t.key); if (!c) return;
+      c.present = hm12(t.presentStart) + "–" + hm12(t.presentEnd);
+      c.late = hm12(t.presentEnd + 1) + "–" + hm12(t.lateEnd);
+      c.absentAfter = hm12(t.lateEnd);
+    });
+    if (!fromCache) { try { localStorage.setItem("hazri_times", JSON.stringify(list)); } catch (e) {} }
+    renderLegend(); renderClassInfo(); renderTimesForm();
+  }
+  function renderTimesForm() {
+    const box = document.getElementById("timesForm"); if (!box) return;
+    if (!timesData.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="divider"><i></i><b>❖</b><i></i></div><b>اوقات بدلیں</b>' + timesData.map(t =>
+      '<div class="mk-sec"><b>' + escapeHtml(t.label) + (t.custom ? ' <small style="color:#0f5a38">(بدلے ہوئے)</small>' : "") + "</b>" +
+      '<label class="lab">حاضری شروع (اس سے پہلے بھی «حاضر»)</label>' + tpHTML("tm_" + t.key + "_ps", t.presentStart) +
+      '<label class="lab">حاضر کا آخری وقت</label>' + tpHTML("tm_" + t.key + "_pe", t.presentEnd) +
+      '<label class="lab">دیر کا آخری وقت (اس کے بعد «غیر حاضر»)</label>' + tpHTML("tm_" + t.key + "_le", t.lateEnd) +
+      '<button type="button" class="btn b-navy" onclick="saveTimesUI(\'' + t.key + '\')">محفوظ کریں</button> ' +
+      '<button type="button" class="btn b-outline" onclick="resetTimesUI(\'' + t.key + '\')">اصل اوقات پر واپس</button></div>').join("") +
+      '<div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="timesPin" class="pin-input" name="times_pin" placeholder="پن (اگر لگا ہو)" autocomplete="off" inputmode="numeric" maxlength="12"></div>' +
+      '<small>شام کے وقت کے لیے PM چنیں (مثلاً شام 6:20 = 6 : 20 PM)۔</small>';
+  }
+  function timesDone(r) {
+    showMessage(r.message, r.success ? "#d4edda" : "#f8d7da");
+    if (r.success) api("getTimes").then(l => applyTimes(l)).catch(() => {});
+  }
+  function saveTimesUI(key) {
+    const t = { presentStart: tpMin("tm_" + key + "_ps"), presentEnd: tpMin("tm_" + key + "_pe"), lateEnd: tpMin("tm_" + key + "_le") };
+    api("saveTimes", key, t, document.getElementById("timesPin").value).then(timesDone).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+  function resetTimesUI(key) {
+    if (!confirm("اس کلاس کے اوقات اصل (Code.gs والے) پر واپس کریں؟")) return;
+    api("saveTimes", key, null, document.getElementById("timesPin").value).then(timesDone).catch(err => showMessage("❌ " + err.message, "#f8d7da"));
+  }
+  try { const cached = JSON.parse(localStorage.getItem("hazri_times") || "null"); if (cached) applyTimes(cached, true); } catch (e) {}
+  setTimeout(() => api("getTimes").then(l => applyTimes(l)).catch(() => {}), 800);
 </script>
 </body>
 </html>
